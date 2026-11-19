@@ -1,0 +1,103 @@
+# Frazzler — character compressor (AU / VST3 for Logic and other DAWs)
+
+An original compressor plug-in modeled on the behavior of a classic modern-era "character" hardware compressor: fixed threshold driven by an Input knob, a ladder of ratios from 1:1 to a brick-wall **Nuke** mode, program-dependent release, sidechain detector filters, and switchable harmonic distortion modes.
+
+## Controls
+| Control | Range | What it does |
+|---|---|---|
+| **Input** | 0 to +30 dB | Drives the signal into a fixed −18 dBFS threshold. More input = more compression (and more colour). |
+| **Attack** | 50 µs to 30 ms | How fast gain reduction grabs. Very fast settings on bass distort on purpose (the envelope follows the waveform). |
+| **Release** | 50 ms to 3.5 s | Program-dependent: recovery slows down as gain reduction gets deeper. |
+| **Output** | −24 to +24 dB | Make-up gain. |
+| **Mix** | 0–100 % | Parallel compression. Dry and wet are phase-aligned (both pass through the oversampler). |
+| **Ratio** | 1:1, 2:1, 3:1, 4:1, 6:1, 10:1, 20:1, NUKE | Low ratios have wide soft knees and get progressively steeper the harder you push them. 10:1 has a slow, opto-style release. NUKE is a hard-knee brick-wall with a faster grab. **1:1** doesn't compress at all: use it for colour only. |
+| **Detector** | Normal, HP, Band, HP+Band | Filters the sidechain only. **HP** (100 Hz, 6 dB/oct) stops kick and bass from pumping the mix. **Band** boosts 6.5 kHz by 8 dB in the detector, which makes it act as a de-esser. |
+| **Character** | Clean, Dist 2, Dist 3 | **Clean**: transparent, with a subtle warmth and a soft shoulder near full scale. **Dist 2**: tube-style, mainly 2nd harmonic. **Dist 3**: tape-style, mainly 3rd harmonic. Distortion grows with level. |
+| **Link** | on/off | Links the stereo detector so the image doesn't shift. |
+| **Power** | on/off | Bat-handle switch with a red pilot lamp. Off is a smooth, click-free bypass that keeps the plug-in's latency the same. |
+| **GR meter** | 0–24 dB | Gain reduction, 24 LED segments. |
+
+## The panel
+The window is the Frazzler panel design: an orange anodised faceplate with corner screws, black skirted knobs whose 0–10 numbers turn under a fixed pointer, amber readouts, black push buttons with amber LEDs (green for LINK), a pilot lamp, a bat-handle power switch and an LED gain reduction meter.
+
+- **Knobs:** drag up or down. Double-click resets to the default.
+- **Resizing:** drag the corner. The panel scales from half size up to full size (1520 × 840) and keeps its proportions.
+- **Fonts:** the first build downloads **Oswald** and **IBM Plex Mono** (both under the SIL Open Font License) and embeds them in the plug-in. If that download fails, the panel uses Avenir Next Condensed and Menlo, which are built into macOS.
+
+The whole processor runs at 2× oversampling, so the distortion modes don't alias. The plug-in reports its small latency to the host.
+
+## Build (macOS)
+Requirements: Xcode (with its command-line tools), CMake 3.22 or newer (`brew install cmake`), and internet access the first time, because JUCE 8 is downloaded automatically.
+
+```bash
+cd Frazzler
+cmake -B build -G Xcode
+cmake --build build --config Release
+```
+
+The build copies the plug-in here automatically:
+- `~/Library/Audio/Plug-Ins/Components/Frazzler.component` (AU, used by Logic)
+- `~/Library/Audio/Plug-Ins/VST3/Frazzler.vst3` (Ableton, Cubase, Reaper, Studio One, FL Studio, Bitwig…)
+- The standalone app is in `build/Frazzler_artefacts/Release/Standalone/`
+
+The binary is universal (Apple Silicon and Intel) and needs macOS 11 or later.
+
+**Windows:** the same CMake project builds a VST3 with Visual Studio 2022 (`cmake -B build` then `cmake --build build --config Release`). AU is skipped automatically. To pick formats yourself, pass `-DFRAZZLER_FORMATS="VST3;Standalone"`.
+
+### Validate and load in Logic
+```bash
+auval -v aufx Frzl Hmbx
+```
+1. Restart Logic. If it doesn't show up, go to **Logic Pro → Settings → Plug-in Manager**, select it and click **Reset & Rescan Selection**.
+2. On any channel strip, open **Audio FX → Audio Units → Humble Bexar Audio → Frazzler**.
+
+## Starting points
+- **Drum room smash:** Nuke, attack 0.1 ms, release 400 ms, Input +20, Dist 3, Mix 40 %.
+- **Vocal control:** 4:1 or 6:1, attack 5 ms, release 200 ms, Detector HP, enough Input for 4–6 dB of reduction.
+- **De-ess:** 6:1, Detector Band, fast attack, release 100 ms, Input until only the "s" sounds trigger it.
+- **Bass grit without compression:** 1:1, Dist 2, Input up until it growls, pull Output down to match.
+- **Mix bus glue:** 2:1, attack 10–30 ms, release 300 ms, Detector HP, Link on, 1–3 dB of reduction.
+
+## Tests
+The DSP core (`Source/FrazzlerDSP.h`) is plain C++ and has its own tests: static curves for every ratio, attack/release timing, harmonic content of each Character mode, stability at extreme settings, and that Mix 0 passes the dry signal untouched.
+
+```bash
+cmake -B build-tests -DFRAZZLER_TESTS_ONLY=ON
+cmake --build build-tests
+./build-tests/frazzler_tests
+```
+
+## Making an installer to share
+After a Release build, run `./make_installer.sh`. It creates `Frazzler-1.0.0.pkg`, which installs the AU and VST3 for all users.
+
+- **Unsigned** (free): works, but macOS blocks it the first time. The other person has to double-click it, then go to **System Settings → Privacy & Security** and click **Open Anyway**.
+- **Signed and notarized** (needs a paid Apple Developer account): opens with no warnings. Create "Developer ID Application" and "Developer ID Installer" certificates, run `xcrun notarytool store-credentials frazzler-notary` once, then set `APP_CERT`, `INST_CERT` and `NOTARY_PROFILE` (see the top of the script) before running it.
+
+## Building installers on GitHub (no Mac or PC needed)
+Push this folder to a GitHub repository. The workflow in `.github/workflows/build.yml` runs on every push. It runs the DSP tests, then builds:
+- **Frazzler-1.0.0.pkg** for macOS (AU + VST3, universal), on GitHub's Mac machines
+- **Frazzler-1.0.0-Windows-Setup.exe** for Windows (VST3, made with Inno Setup from `installer/Frazzler.iss`)
+
+When the run finishes, download both from the run's **Artifacts** section on the **Actions** tab. To run it by hand, open **Actions → Build installers → Run workflow**.
+
+The Mac installer is unsigned unless you add your Apple Developer ID certificates and notarization login as repository secrets. The top of the workflow lists the secret names. The Windows installer is unsigned, so Windows SmartScreen will warn the first time: click **More info → Run anyway**.
+
+## Customizing
+The company is **Humble Bexar Audio** (manufacturer code `Hmbx`) and the plug-in code is `Frzl`; both are set in `CMakeLists.txt`. Keep these codes the same in every future version, or hosts treat it as a different plug-in and old sessions lose their settings. To distribute to other Macs without warnings, sign and notarize it (see above).
+
+Sound tuning lives in `Source/FrazzlerDSP.h`:
+- `ratioSpec()`: knee width, how steeply each ratio curves up, and how much its release slows under heavy reduction
+- `kThresholdDb`: the fixed threshold
+- `shape()`: the three Character waveshapers
+- `configureFilters()`: detector HP and Band frequencies
+
+## Source layout
+| File | Purpose |
+|---|---|
+| `Source/FrazzlerDSP.h` | Compressor core: gain computer, ballistics, detector filters, saturation, mix (no JUCE dependency) |
+| `Source/PluginProcessor.*` | Parameters, 2× oversampling, latency reporting, state save/restore |
+| `Source/PluginEditor.*` | The panel: faceplate, knobs, readouts, LED buttons, power switch, meter, fonts |
+| `tests/core_test.cpp` | DSP tests |
+
+## A note on naming
+"Distressor" is a trademark of Empirical Labs. This is an independent design inspired by that style of compressor. It doesn't use their name, faceplate or code, and it isn't affiliated with them. Keep it that way if you release it publicly.

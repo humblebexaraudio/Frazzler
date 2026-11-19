@@ -1,0 +1,104 @@
+cmake_minimum_required(VERSION 3.22)
+
+project(Frazzler VERSION 1.0.0)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "")
+set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "")
+
+option(FRAZZLER_TESTS_ONLY "Build only the JUCE-free DSP tests" OFF)
+
+if(NOT FRAZZLER_TESTS_ONLY)
+    include(FetchContent)
+    FetchContent_Declare(JUCE
+        GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
+        GIT_TAG 8.0.4
+        GIT_SHALLOW TRUE)
+    FetchContent_MakeAvailable(JUCE)
+
+    set(FRAZZLER_FORMATS AU VST3 Standalone CACHE STRING "Plug-in formats to build")
+
+    juce_add_plugin(Frazzler
+        COMPANY_NAME "Humble Bexar Audio"
+        PLUGIN_MANUFACTURER_CODE Hmbx
+        PLUGIN_CODE Frzl
+        FORMATS ${FRAZZLER_FORMATS}
+        PRODUCT_NAME "Frazzler"
+        BUNDLE_ID com.humblebexaraudio.frazzler
+        IS_SYNTH FALSE
+        NEEDS_MIDI_INPUT FALSE
+        NEEDS_MIDI_OUTPUT FALSE
+        IS_MIDI_EFFECT FALSE
+        AU_MAIN_TYPE kAudioUnitType_Effect
+        VST3_CATEGORIES Fx Dynamics
+        COPY_PLUGIN_AFTER_BUILD TRUE)
+
+    target_sources(Frazzler PRIVATE
+        Source/PluginProcessor.cpp
+        Source/PluginEditor.cpp)
+
+    # --- Panel fonts (SIL Open Font License): downloaded once and embedded in the plug-in. ---
+    # If the download fails, the panel falls back to similar system fonts.
+    set(FRAZZLER_FONT_DIR ${CMAKE_BINARY_DIR}/fonts)
+    file(MAKE_DIRECTORY ${FRAZZLER_FONT_DIR})
+
+    function(frazzler_fetch_font out_name)
+        set(dest ${FRAZZLER_FONT_DIR}/${out_name})
+        if(EXISTS ${dest})
+            file(SIZE ${dest} sz)
+            if(sz GREATER 10000)
+                return()
+            endif()
+        endif()
+        foreach(url IN LISTS ARGN)
+            file(DOWNLOAD ${url} ${dest} STATUS st TLS_VERIFY ON)
+            list(GET st 0 code)
+            if(code EQUAL 0)
+                file(SIZE ${dest} sz)
+                if(sz GREATER 10000)
+                    message(STATUS "Frazzler: got font ${out_name}")
+                    return()
+                endif()
+            endif()
+        endforeach()
+        file(REMOVE ${dest})
+        message(STATUS "Frazzler: could not download ${out_name}, using a system font instead")
+    endfunction()
+
+    set(GF https://raw.githubusercontent.com/google/fonts/main/ofl)
+    set(OS https://raw.githubusercontent.com/googlefonts/OswaldFont/main/fonts/ttf)
+    frazzler_fetch_font(Oswald.ttf     ${OS}/Oswald-SemiBold.ttf ${GF}/oswald/Oswald%5Bwght%5D.ttf)
+    frazzler_fetch_font(OswaldBold.ttf ${OS}/Oswald-Bold.ttf     ${OS}/Oswald-SemiBold.ttf ${GF}/oswald/Oswald%5Bwght%5D.ttf)
+    frazzler_fetch_font(PlexMono.ttf   ${GF}/ibmplexmono/IBMPlexMono-SemiBold.ttf)
+
+    if(EXISTS ${FRAZZLER_FONT_DIR}/Oswald.ttf AND EXISTS ${FRAZZLER_FONT_DIR}/OswaldBold.ttf AND EXISTS ${FRAZZLER_FONT_DIR}/PlexMono.ttf)
+        juce_add_binary_data(FrazzlerFonts SOURCES
+            ${FRAZZLER_FONT_DIR}/Oswald.ttf
+            ${FRAZZLER_FONT_DIR}/OswaldBold.ttf
+            ${FRAZZLER_FONT_DIR}/PlexMono.ttf)
+        set_target_properties(FrazzlerFonts PROPERTIES POSITION_INDEPENDENT_CODE ON)
+        target_link_libraries(Frazzler PRIVATE FrazzlerFonts)
+        target_compile_definitions(Frazzler PRIVATE FRAZZLER_HAS_FONTS=1)
+    else()
+        target_compile_definitions(Frazzler PRIVATE FRAZZLER_HAS_FONTS=0)
+    endif()
+
+    target_compile_definitions(Frazzler PUBLIC
+        JUCE_WEB_BROWSER=0
+        JUCE_USE_CURL=0
+        JUCE_VST3_CAN_REPLACE_VST2=0)
+
+    target_link_libraries(Frazzler
+        PRIVATE
+            juce::juce_audio_utils
+            juce::juce_dsp
+        PUBLIC
+            juce::juce_recommended_config_flags
+            juce::juce_recommended_lto_flags
+            juce::juce_recommended_warning_flags)
+endif()
+
+# JUCE-free DSP tests: cmake -B build-tests -DFRAZZLER_TESTS_ONLY=ON && cmake --build build-tests && ./build-tests/frazzler_tests
+add_executable(frazzler_tests tests/core_test.cpp)
+target_include_directories(frazzler_tests PRIVATE Source)

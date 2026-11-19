@@ -1,0 +1,5 @@
+build/
+build-*/
+*.pkg
+installer/Output/
+.DS_Store
