@@ -18,8 +18,8 @@ An original compressor plug-in modeled on the behavior of a classic modern-era "
 | **GR meter** | 0–24 dB | Gain reduction, 24 LED segments. |
 
 ## The panel
-The window is the copper Frazzler faceplate artwork (`Resources/panel.png`, 1688 × 932). Its brushed copper, lettering, screws and pointers come straight from the image. Everything that moves or lights up is drawn live on top, in the same position and style:
-- black numbered knob skirts that turn under the fixed pointers, with bronze knurled rings and machined bronze caps
+The window is the Frazzler faceplate artwork. Its brushed metal, lettering, screws and pointers come from the image. Everything that moves or lights up is drawn live on top:
+- black numbered knob skirts that turn under the fixed pointers, with knurled rings and machined caps
 - amber readouts under each knob
 - dark push buttons with amber lettering (green for LINK), each with an LED above it
 - a red pilot lamp and a chrome bat-handle power switch
@@ -27,9 +27,21 @@ The window is the copper Frazzler faceplate artwork (`Resources/panel.png`, 1688
 
 Turning the power off dims everything and drops the toggle.
 
+### Faceplate finishes
+**Right-click anywhere on the faceplate** (or click the FRAZZLER logo) to choose a finish:
+
+| Finish | Look | Knob caps |
+|---|---|---|
+| **Copper** | Polished brushed copper, black lettering | Bronze |
+| **Aged Patina** | Darkened copper with green-blue verdigris at the edges, screws and recesses | Aged bronze |
+| **Silver** | Brushed aluminium, black lettering | Aluminium |
+| **Gunmetal Blue** | Dark blued steel with light lettering | Blued steel |
+
+The finish only changes the look. It's saved with your session, and the last finish you pick becomes the default for new instances. That default is stored in `~/Library/Application Support/Humble Bexar Audio/Frazzler.settings`.
+
 - **Knobs:** drag up or down. Double-click resets to the default.
 - **Resizing:** drag the corner. The panel scales from half size up to full size (1688 × 932) and keeps its proportions.
-- **Changing the artwork:** replace `Resources/panel.png` with an image at the same size and layout. The control positions are listed in `PluginEditor.cpp` (namespace `geo`).
+- **Changing the artwork:** the master artwork is `Resources/source/panel.png`. After editing it, regenerate the four finishes with `python3 tools/make_finishes.py Resources/source/panel.png Resources` (needs `pip install opencv-python numpy`). Keep the same size and layout, because the control positions are listed in `PluginEditor.cpp` (namespace `geo`).
 - **Fonts:** the knob numbers use **Oswald** (SIL Open Font License), which the first build downloads and embeds. If that download fails, they use Avenir Next Condensed from macOS. Buttons and readouts use the system's Arial Bold.
 
 ## Build (macOS)
@@ -103,7 +115,9 @@ Sound tuning lives in `Source/FrazzlerDSP.h`:
 | `Source/FrazzlerDSP.h` | Compressor core: gain computer, ballistics, detector filters, saturation, mix (no JUCE dependency) |
 | `Source/PluginProcessor.*` | Parameters, 2× oversampling, latency reporting, state save/restore |
 | `Source/PluginEditor.*` | The panel: artwork background, live knobs, readouts, buttons, LEDs, power switch, meter |
-| `Resources/panel.png` | Copper faceplate artwork |
+| `Resources/*.jpg` | The four faceplate finishes built into the plug-in |
+| `Resources/source/panel.png` | Master faceplate artwork |
+| `tools/make_finishes.py` | Regenerates the finishes from the master artwork |
 | `tests/core_test.cpp` | DSP tests |
 
 ## A note on naming

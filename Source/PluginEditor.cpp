@@ -103,6 +103,27 @@ static void glowText (juce::Graphics& g, const juce::String& text, R r, Colour c
 }
 
 // =============================================================================================
+KnobLookAndFeel::Metal KnobLookAndFeel::metalFor (int finish)
+{
+    switch (finish)
+    {
+        case FrazzlerAudioProcessor::AgedPatina:   // darker, aged bronze
+            return { Colour (0xffa88462), Colour (0xff6a4c34), Colour (0xff22180f), Colour (0xffb89068),
+                     Colour (0xff3e2c1c), Colour (0xff2e2418), Colour (0xff0e0a06), Colour (0xffc8a888) };
+        case FrazzlerAudioProcessor::Silver:       // brushed aluminium
+            return { Colour (0xffececee), Colour (0xff9a9ca2), Colour (0xff34363a), Colour (0xfff2f2f4),
+                     Colour (0xff55575c), Colour (0xff3a3c40), Colour (0xff101113), Colour (0xffffffff) };
+        case FrazzlerAudioProcessor::GunmetalBlue: // blued steel
+            return { Colour (0xffa6b4c8), Colour (0xff4c5a6e), Colour (0xff10151c), Colour (0xffb8c6d8),
+                     Colour (0xff2c3644), Colour (0xff222a34), Colour (0xff080a0e), Colour (0xffd0dcec) };
+        case FrazzlerAudioProcessor::Copper:
+        default:                                   // polished bronze
+            return { Colour (0xffc19168), Colour (0xff7a5539), Colour (0xff2b1d14), Colour (0xffd2a070),
+                     Colour (0xff4e3220), Colour (0xff3a271a), Colour (0xff120b07), Colour (0xffe0b890) };
+    }
+}
+
+// =============================================================================================
 // Knob: black skirt with cream numbers (turns with the knob), bronze knurled ring, machined
 // bronze cap. Drawn on a 232 px grid centred in the slider; radii match the artwork.
 void KnobLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, int w, int h, float pos,
@@ -150,8 +171,8 @@ void KnobLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, int w, 
     juce::Path ring; ring.addEllipse (circle (rKnurl));
     juce::DropShadow (juce::Colours::black.withAlpha (0.85f), 9, { 2, 4 }).drawForPath (g, ring);
 
-    // knurled ring: dark bronze base with rows of rounded copper ridges
-    g.setGradientFill (radial (Colour (0xff3a271a), Colour (0xff120b07), c, rKnurl));
+    // knurled ring: dark base with rows of rounded metal ridges
+    g.setGradientFill (radial (metal.ringIn, metal.ringOut, c, rKnurl));
     g.fillPath (ring);
     constexpr int ridges = 72;
     for (int i = 0; i < ridges; ++i)
@@ -159,7 +180,7 @@ void KnobLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, int w, 
         const float a = rot + juce::MathConstants<float>::twoPi * (float) i / (float) ridges;
         // lit from the top left: brighter ridges facing the light
         const float facing = 0.5f + 0.5f * std::cos (a + juce::degreesToRadians (45.0f));
-        const Colour ridge = Colour (0xff4e3220).interpolatedWith (Colour (0xffd2a070), facing);
+        const Colour ridge = metal.ridgeDark.interpolatedWith (metal.ridgeLit, facing);
         juce::Path p;
         p.addRoundedRectangle (-1.7f, -rKnurl + 1.5f, 3.4f, rKnurl - rKnurlIn - 2.5f, 1.6f);
         g.setColour (ridge);
@@ -168,12 +189,12 @@ void KnobLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, int w, 
     g.setColour (juce::Colours::black.withAlpha (0.6f));
     g.drawEllipse (circle (rKnurl), 1.0f);
 
-    // cap: machined bronze, lit from the top left
+    // cap: machined metal, lit from the top left
     juce::Path cap; cap.addEllipse (circle (rCap));
     juce::DropShadow (juce::Colours::black.withAlpha (0.7f), 5, { 1, 2 }).drawForPath (g, cap);
-    juce::ColourGradient cg (Colour (0xffc19168), c.x - rCap * 0.7f, c.y - rCap * 0.8f,
-                             Colour (0xff2b1d14), c.x + rCap * 0.7f, c.y + rCap * 0.8f, false);
-    cg.addColour (0.45, Colour (0xff7a5539));
+    juce::ColourGradient cg (metal.capHi, c.x - rCap * 0.7f, c.y - rCap * 0.8f,
+                             metal.capLo, c.x + rCap * 0.7f, c.y + rCap * 0.8f, false);
+    cg.addColour (0.45, metal.capMid);
     g.setGradientFill (cg);
     g.fillPath (cap);
     // concentric machining rings (fixed: a turned cap looks the same at any angle)
@@ -190,8 +211,8 @@ void KnobLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, int w, 
     // cap rim
     g.setColour (Colour (0xff1a110b));
     g.drawEllipse (circle (rCap), 1.6f);
-    g.setGradientFill (juce::ColourGradient (Colour (0x90e0b890), c.x - rCap, c.y - rCap,
-                                            Colour (0x00e0b890), c.x, c.y, false));
+    g.setGradientFill (juce::ColourGradient (metal.rimLight.withAlpha (0.56f), c.x - rCap, c.y - rCap,
+                                            metal.rimLight.withAlpha (0.0f), c.x, c.y, false));
     g.drawEllipse (circle (rCap - 1.4f), 1.0f);
 }
 
@@ -451,7 +472,7 @@ void GainReductionMeter::paint (juce::Graphics& g)
 Faceplate::Faceplate (FrazzlerAudioProcessor& p)
     : proc (p), powerParam (p.apvts.getRawParameterValue ("power")), meter (powerParam)
 {
-    background = juce::ImageCache::getFromMemory (BinaryData::panel_png, BinaryData::panel_pngSize);
+    setFinish (proc.getFinish());
 
     const char* ids[] = { "input", "attack", "release", "output", "mix" };
     for (size_t i = 0; i < knobs.size(); ++i)
@@ -559,9 +580,56 @@ void Faceplate::timerCallback()
         for (auto* b : characterButtons) b->repaint();
         linkButton->repaint();
     }
+    if (proc.getFinish() != finish)
+        setFinish (proc.getFinish());
     for (auto* l : leds) l->refresh();
     pilotLamp->refresh();
     meter.setValue (proc.gainReductionDb.load());
+}
+
+void Faceplate::setFinish (int f)
+{
+    if (f == finish)
+        return;
+    finish = f;
+    switch (f)
+    {
+        case FrazzlerAudioProcessor::AgedPatina:   background = juce::ImageCache::getFromMemory (BinaryData::patina_jpg,   BinaryData::patina_jpgSize);   break;
+        case FrazzlerAudioProcessor::Silver:       background = juce::ImageCache::getFromMemory (BinaryData::silver_jpg,   BinaryData::silver_jpgSize);   break;
+        case FrazzlerAudioProcessor::GunmetalBlue: background = juce::ImageCache::getFromMemory (BinaryData::gunmetal_jpg, BinaryData::gunmetal_jpgSize); break;
+        default:                                   background = juce::ImageCache::getFromMemory (BinaryData::copper_jpg,   BinaryData::copper_jpgSize);   break;
+    }
+    knobLnf.metal = KnobLookAndFeel::metalFor (f);
+    repaint();
+    for (auto& k : knobs)
+        k.slider.repaint();
+}
+
+// Right-click anywhere on the faceplate (or click the FRAZZLER logo) to choose the finish.
+void Faceplate::mouseDown (const juce::MouseEvent& e)
+{
+    const R logo (70, 25, 430, 80);
+    if (e.mods.isPopupMenu() || logo.contains (e.position))
+        showFinishMenu();
+}
+
+void Faceplate::showFinishMenu()
+{
+    juce::PopupMenu m;
+    m.addSectionHeader ("Faceplate finish");
+    const auto& names = FrazzlerAudioProcessor::finishNames();
+    for (int i = 0; i < names.size(); ++i)
+        m.addItem (i + 1, names[i], true, i == finish);
+
+    juce::Component::SafePointer<Faceplate> safe (this);
+    m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (this).withMousePosition(),
+                     [safe] (int result)
+                     {
+                         if (safe == nullptr || result <= 0)
+                             return;
+                         safe->proc.setFinish (result - 1);
+                         safe->setFinish (result - 1);
+                     });
 }
 
 void Faceplate::paint (juce::Graphics& g)

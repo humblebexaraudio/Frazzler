@@ -37,10 +37,20 @@ public:
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
     static const juce::StringArray& ratioNames();
 
+    // Faceplate finish (look only, not automatable). Saved with the session, and the last
+    // choice is remembered as the default for new instances.
+    enum Finish { Copper = 0, AgedPatina, Silver, GunmetalBlue, NumFinishes };
+    static const juce::StringArray& finishNames();
+    int getFinish() const;
+    void setFinish (int);
+
     juce::AudioProcessorValueTreeState apvts;
     std::atomic<float> gainReductionDb { 0.0f };
 
 private:
+    int defaultFinish();
+    std::unique_ptr<juce::PropertiesFile> settings;
+
     frazzler::Core core;
     std::unique_ptr<juce::dsp::Oversampling<float>> oversampler;
 

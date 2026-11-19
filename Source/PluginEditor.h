@@ -21,6 +21,14 @@ struct Fonts
 class KnobLookAndFeel : public juce::LookAndFeel_V4
 {
 public:
+    // Metal of the knurled ring and cap, matched to the faceplate finish.
+    struct Metal
+    {
+        juce::Colour capHi, capMid, capLo, ridgeLit, ridgeDark, ringIn, ringOut, rimLight;
+    };
+    static Metal metalFor (int finish);
+    Metal metal = metalFor (0);
+
     void drawRotarySlider (juce::Graphics&, int x, int y, int w, int h, float pos,
                            float startAngle, float endAngle, juce::Slider&) override;
 };
@@ -98,6 +106,9 @@ public:
 
 private:
     void timerCallback() override;
+    void mouseDown (const juce::MouseEvent&) override;
+    void setFinish (int);
+    void showFinishMenu();
     void addChoiceButtons (juce::OwnedArray<PanelButton>&, const juce::String& paramId, const juce::StringArray& names);
     void addLed (Led::Kind, juce::Button&);
 
@@ -122,6 +133,7 @@ private:
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> linkAttachment, powerAttachment;
     GainReductionMeter meter;
     bool lastPower = true;
+    int finish = -1;
 };
 } // namespace frazzlerui
 
