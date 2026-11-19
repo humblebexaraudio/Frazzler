@@ -39,7 +39,7 @@ public:
 
     // Faceplate finish (look only, not automatable). Saved with the session, and the last
     // choice is remembered as the default for new instances.
-    enum Finish { Copper = 0, AgedPatina, Silver, GunmetalBlue, NumFinishes };
+    enum Finish { BurntOrange = 0, SteelBlue, Silver, NumFinishes };
     static const juce::StringArray& finishNames();
     int getFinish() const;
     void setFinish (int);

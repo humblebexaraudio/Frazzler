@@ -107,16 +107,13 @@ KnobLookAndFeel::Metal KnobLookAndFeel::metalFor (int finish)
 {
     switch (finish)
     {
-        case FrazzlerAudioProcessor::AgedPatina:   // darker, aged bronze
-            return { Colour (0xffa88462), Colour (0xff6a4c34), Colour (0xff22180f), Colour (0xffb89068),
-                     Colour (0xff3e2c1c), Colour (0xff2e2418), Colour (0xff0e0a06), Colour (0xffc8a888) };
+        case FrazzlerAudioProcessor::SteelBlue:    // blued steel
+            return { Colour (0xffb4c4d8), Colour (0xff566a82), Colour (0xff121822), Colour (0xffc4d2e4),
+                     Colour (0xff324052), Colour (0xff26303c), Colour (0xff080a0e), Colour (0xffdce6f2) };
         case FrazzlerAudioProcessor::Silver:       // brushed aluminium
             return { Colour (0xffececee), Colour (0xff9a9ca2), Colour (0xff34363a), Colour (0xfff2f2f4),
                      Colour (0xff55575c), Colour (0xff3a3c40), Colour (0xff101113), Colour (0xffffffff) };
-        case FrazzlerAudioProcessor::GunmetalBlue: // blued steel
-            return { Colour (0xffa6b4c8), Colour (0xff4c5a6e), Colour (0xff10151c), Colour (0xffb8c6d8),
-                     Colour (0xff2c3644), Colour (0xff222a34), Colour (0xff080a0e), Colour (0xffd0dcec) };
-        case FrazzlerAudioProcessor::Copper:
+        case FrazzlerAudioProcessor::BurntOrange:
         default:                                   // polished bronze
             return { Colour (0xffc19168), Colour (0xff7a5539), Colour (0xff2b1d14), Colour (0xffd2a070),
                      Colour (0xff4e3220), Colour (0xff3a271a), Colour (0xff120b07), Colour (0xffe0b890) };
@@ -594,10 +591,9 @@ void Faceplate::setFinish (int f)
     finish = f;
     switch (f)
     {
-        case FrazzlerAudioProcessor::AgedPatina:   background = juce::ImageCache::getFromMemory (BinaryData::patina_jpg,   BinaryData::patina_jpgSize);   break;
-        case FrazzlerAudioProcessor::Silver:       background = juce::ImageCache::getFromMemory (BinaryData::silver_jpg,   BinaryData::silver_jpgSize);   break;
-        case FrazzlerAudioProcessor::GunmetalBlue: background = juce::ImageCache::getFromMemory (BinaryData::gunmetal_jpg, BinaryData::gunmetal_jpgSize); break;
-        default:                                   background = juce::ImageCache::getFromMemory (BinaryData::copper_jpg,   BinaryData::copper_jpgSize);   break;
+        case FrazzlerAudioProcessor::SteelBlue: background = juce::ImageCache::getFromMemory (BinaryData::steel_jpg,  BinaryData::steel_jpgSize);  break;
+        case FrazzlerAudioProcessor::Silver:    background = juce::ImageCache::getFromMemory (BinaryData::silver_jpg, BinaryData::silver_jpgSize); break;
+        default:                                background = juce::ImageCache::getFromMemory (BinaryData::orange_jpg, BinaryData::orange_jpgSize); break;
     }
     knobLnf.metal = KnobLookAndFeel::metalFor (f);
     repaint();
@@ -637,7 +633,46 @@ void Faceplate::paint (juce::Graphics& g)
     if (background.isValid())
         g.drawImage (background, getLocalBounds().toFloat(), juce::RectanglePlacement::stretchToFit);
     else
-        g.fillAll (Colour (0xffb5652a));
+        g.fillAll (Colour (0xffb64c12));
+
+    // The faceplates are clean metal, so the panel draws the controls' shadows itself.
+    const auto shadow = juce::Colours::black;
+
+    for (auto c : geo::knobCentre)            // knobs: long soft cast shadow + contact shadow
+    {
+        juce::Path p; p.addEllipse (c.x - geo::knobRadius, c.y - geo::knobRadius, geo::knobRadius * 2, geo::knobRadius * 2);
+        juce::DropShadow (shadow.withAlpha (0.45f), 26, { 9, 16 }).drawForPath (g, p);
+        juce::DropShadow (shadow.withAlpha (0.35f), 8, { 2, 5 }).drawForPath (g, p);
+    }
+
+    auto raised = [&] (R r, float corner)     // buttons
+    {
+        juce::Path p; p.addRoundedRectangle (r, corner);
+        juce::DropShadow (shadow.withAlpha (0.45f), 12, { 0, 7 }).drawForPath (g, p);
+        juce::DropShadow (shadow.withAlpha (0.35f), 3, { 0, 2 }).drawForPath (g, p);
+    };
+    for (auto& r : geo::ratio)     raised (r, 7.0f);
+    raised (geo::link, 7.0f);
+    for (auto& r : geo::detector)  raised (r, 7.0f);
+    for (auto& r : geo::character) raised (r, 7.0f);
+
+    auto recessed = [&] (R r, float corner)   // readouts and meter: set into the plate
+    {
+        g.setColour (juce::Colours::white.withAlpha (0.28f));
+        g.drawRoundedRectangle (r.translated (0.0f, 1.5f).expanded (1.0f), corner + 1.0f, 1.2f);
+        g.setColour (shadow.withAlpha (0.45f));
+        g.drawRoundedRectangle (r.translated (0.0f, -1.0f).expanded (1.0f), corner + 1.0f, 1.2f);
+    };
+    for (auto& r : geo::lcd) recessed (r.expanded (1.0f), 5.0f);
+
+    // meter bezel: a darker frame around the well
+    const R bezel (73, 794, 1538, 83);
+    recessed (bezel, 11.0f);
+    g.setColour (shadow.withAlpha (0.55f));
+    g.fillRoundedRectangle (bezel, 11.0f);
+    g.setGradientFill (juce::ColourGradient (juce::Colours::white.withAlpha (0.10f), 0.0f, bezel.getY(),
+                                            juce::Colours::white.withAlpha (0.0f), 0.0f, bezel.getBottom(), false));
+    g.fillRoundedRectangle (bezel, 11.0f);
 }
 
 void Faceplate::resized()

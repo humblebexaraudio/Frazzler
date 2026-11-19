@@ -19,27 +19,27 @@ const juce::StringArray& FrazzlerAudioProcessor::ratioNames()
 
 const juce::StringArray& FrazzlerAudioProcessor::finishNames()
 {
-    static const juce::StringArray names { "Copper", "Aged Patina", "Silver", "Gunmetal Blue" };
+    static const juce::StringArray names { "Burnt Orange", "Steel Blue", "Silver" };
     return names;
 }
 
 int FrazzlerAudioProcessor::defaultFinish()
 {
-    return settings != nullptr ? juce::jlimit (0, NumFinishes - 1, settings->getIntValue ("finish", Copper)) : Copper;
+    return settings != nullptr ? juce::jlimit (0, NumFinishes - 1, settings->getIntValue ("faceplate", BurntOrange)) : BurntOrange;
 }
 
 int FrazzlerAudioProcessor::getFinish() const
 {
-    return juce::jlimit (0, NumFinishes - 1, (int) apvts.state.getProperty ("finish", Copper));
+    return juce::jlimit (0, NumFinishes - 1, (int) apvts.state.getProperty ("faceplate", BurntOrange));
 }
 
 void FrazzlerAudioProcessor::setFinish (int f)
 {
     f = juce::jlimit (0, NumFinishes - 1, f);
-    apvts.state.setProperty ("finish", f, nullptr);
+    apvts.state.setProperty ("faceplate", f, nullptr);
     if (settings != nullptr)
     {
-        settings->setValue ("finish", f);
+        settings->setValue ("faceplate", f);
         settings->saveIfNeeded();
     }
 }
@@ -98,7 +98,7 @@ FrazzlerAudioProcessor::FrazzlerAudioProcessor()
     o.filenameSuffix      = "settings";
     o.osxLibrarySubFolder = "Application Support";
     settings = std::make_unique<juce::PropertiesFile> (o);
-    apvts.state.setProperty ("finish", defaultFinish(), nullptr);
+    apvts.state.setProperty ("faceplate", defaultFinish(), nullptr);
 }
 
 bool FrazzlerAudioProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
@@ -179,8 +179,8 @@ void FrazzlerAudioProcessor::setStateInformation (const void* data, int sizeInBy
         if (xml->hasTagName (apvts.state.getType()))
         {
             apvts.replaceState (juce::ValueTree::fromXml (*xml));
-            if (! apvts.state.hasProperty ("finish"))   // sessions saved before finishes existed
-                apvts.state.setProperty ("finish", defaultFinish(), nullptr);
+            if (! apvts.state.hasProperty ("faceplate"))   // sessions saved before finishes existed
+                apvts.state.setProperty ("faceplate", defaultFinish(), nullptr);
         }
 }
 

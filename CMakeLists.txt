@@ -73,10 +73,9 @@ if(NOT FRAZZLER_TESTS_ONLY)
 
     # Faceplate finishes (always) + fonts (when downloaded), compiled into the plug-in.
     set(FRAZZLER_ASSETS
-        ${CMAKE_CURRENT_SOURCE_DIR}/Resources/copper.jpg
-        ${CMAKE_CURRENT_SOURCE_DIR}/Resources/patina.jpg
-        ${CMAKE_CURRENT_SOURCE_DIR}/Resources/silver.jpg
-        ${CMAKE_CURRENT_SOURCE_DIR}/Resources/gunmetal.jpg)
+        ${CMAKE_CURRENT_SOURCE_DIR}/Resources/orange.jpg
+        ${CMAKE_CURRENT_SOURCE_DIR}/Resources/steel.jpg
+        ${CMAKE_CURRENT_SOURCE_DIR}/Resources/silver.jpg)
     if(EXISTS ${FRAZZLER_FONT_DIR}/Oswald.ttf AND EXISTS ${FRAZZLER_FONT_DIR}/OswaldBold.ttf)
         list(APPEND FRAZZLER_ASSETS
             ${FRAZZLER_FONT_DIR}/Oswald.ttf
