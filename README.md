@@ -18,13 +18,19 @@ An original compressor plug-in modeled on the behavior of a classic modern-era "
 | **GR meter** | 0–24 dB | Gain reduction, 24 LED segments. |
 
 ## The panel
-The window is the Frazzler panel design: an orange anodised faceplate with corner screws, black skirted knobs whose 0–10 numbers turn under a fixed pointer, amber readouts, black push buttons with amber LEDs (green for LINK), a pilot lamp, a bat-handle power switch and an LED gain reduction meter.
+The window is the copper Frazzler faceplate artwork (`Resources/panel.png`, 1688 × 932). Its brushed copper, lettering, screws and pointers come straight from the image. Everything that moves or lights up is drawn live on top, in the same position and style:
+- black numbered knob skirts that turn under the fixed pointers, with bronze knurled rings and machined bronze caps
+- amber readouts under each knob
+- dark push buttons with amber lettering (green for LINK), each with an LED above it
+- a red pilot lamp and a chrome bat-handle power switch
+- a 24-segment amber/orange/red gain reduction meter
+
+Turning the power off dims everything and drops the toggle.
 
 - **Knobs:** drag up or down. Double-click resets to the default.
-- **Resizing:** drag the corner. The panel scales from half size up to full size (1520 × 840) and keeps its proportions.
-- **Fonts:** the first build downloads **Oswald** and **IBM Plex Mono** (both under the SIL Open Font License) and embeds them in the plug-in. If that download fails, the panel uses Avenir Next Condensed and Menlo, which are built into macOS.
-
-The whole processor runs at 2× oversampling, so the distortion modes don't alias. The plug-in reports its small latency to the host.
+- **Resizing:** drag the corner. The panel scales from half size up to full size (1688 × 932) and keeps its proportions.
+- **Changing the artwork:** replace `Resources/panel.png` with an image at the same size and layout. The control positions are listed in `PluginEditor.cpp` (namespace `geo`).
+- **Fonts:** the knob numbers use **Oswald** (SIL Open Font License), which the first build downloads and embeds. If that download fails, they use Avenir Next Condensed from macOS. Buttons and readouts use the system's Arial Bold.
 
 ## Build (macOS)
 Requirements: Xcode (with its command-line tools), CMake 3.22 or newer (`brew install cmake`), and internet access the first time, because JUCE 8 is downloaded automatically.
@@ -96,7 +102,8 @@ Sound tuning lives in `Source/FrazzlerDSP.h`:
 |---|---|
 | `Source/FrazzlerDSP.h` | Compressor core: gain computer, ballistics, detector filters, saturation, mix (no JUCE dependency) |
 | `Source/PluginProcessor.*` | Parameters, 2× oversampling, latency reporting, state save/restore |
-| `Source/PluginEditor.*` | The panel: faceplate, knobs, readouts, LED buttons, power switch, meter, fonts |
+| `Source/PluginEditor.*` | The panel: artwork background, live knobs, readouts, buttons, LEDs, power switch, meter |
+| `Resources/panel.png` | Copper faceplate artwork |
 | `tests/core_test.cpp` | DSP tests |
 
 ## A note on naming

@@ -3,17 +3,18 @@
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "PluginProcessor.h"
 
-// The whole panel is laid out on a fixed 1520 x 840 design grid (matching the Frazzler canvas
-// design) and scaled to the window size, so it looks identical at every size.
+// The panel is the copper faceplate artwork (Resources/panel.png, 1688 x 932). Its lettering,
+// screws and pointers are part of the image; every control that moves or lights up is drawn
+// live on top, at the position it has in the artwork. The whole panel scales with the window.
 namespace frazzlerui
 {
-constexpr int designW = 1520;
-constexpr int designH = 840;
+constexpr int designW = 1688;
+constexpr int designH = 932;
 
 struct Fonts
 {
-    static juce::Font oswald (float size, bool bold = false, float kerning = 0.0f);
-    static juce::Font mono (float size, float kerning = 0.0f);
+    static juce::Font numerals (float size);   // knob skirt numbers
+    static juce::Font label (float size);      // buttons and readouts (bold sans)
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -24,30 +25,46 @@ public:
                            float startAngle, float endAngle, juce::Slider&) override;
 };
 
-// Amber readout under each knob.
 class Lcd : public juce::Component
 {
 public:
-    Lcd (juce::Slider& s, std::atomic<float>* power) : slider (s), powerParam (power) {}
+    Lcd (juce::Slider& s, std::atomic<float>* power) : slider (s), powerParam (power)
+    {
+        setInterceptsMouseClicks (false, false);
+    }
     void paint (juce::Graphics&) override;
 private:
     juce::Slider& slider;
     std::atomic<float>* powerParam;
 };
 
-// Black push button with an LED above it.
 class PanelButton : public juce::Button
 {
 public:
-    PanelButton (const juce::String& name, bool greenLed, std::atomic<float>* power, float fontSize);
+    PanelButton (const juce::String& name, bool green, std::atomic<float>* power);
     void paintButton (juce::Graphics&, bool highlighted, bool down) override;
 private:
     bool green;
     std::atomic<float>* powerParam;
-    float fontSize;
 };
 
-// Bat-handle toggle switch.
+// An LED in its bezel. Lights when its button is on and the unit is powered.
+class Led : public juce::Component
+{
+public:
+    enum class Kind { amber, green, red };
+    Led (Kind k, std::function<bool()> lit) : kind (k), isLit (std::move (lit))
+    {
+        setInterceptsMouseClicks (false, false);
+    }
+    void refresh() { const bool v = isLit(); if (v != last) { last = v; repaint(); } }
+    void paint (juce::Graphics&) override;
+private:
+    Kind kind;
+    std::function<bool()> isLit;
+    bool last = false;
+};
+
 class PowerSwitch : public juce::Button
 {
 public:
@@ -58,12 +75,16 @@ public:
 class GainReductionMeter : public juce::Component
 {
 public:
-    explicit GainReductionMeter (std::atomic<float>* power) : powerParam (power) {}
+    explicit GainReductionMeter (std::atomic<float>* power) : powerParam (power)
+    {
+        setInterceptsMouseClicks (false, false);
+    }
     void setValue (float grDb);
     void paint (juce::Graphics&) override;
 private:
     std::atomic<float>* powerParam;
     float shown = 0.0f;
+    bool lastPower = true;
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -77,25 +98,26 @@ public:
 
 private:
     void timerCallback() override;
+    void addChoiceButtons (juce::OwnedArray<PanelButton>&, const juce::String& paramId, const juce::StringArray& names);
+    void addLed (Led::Kind, juce::Button&);
 
     struct Knob
     {
-        juce::String name;
         juce::Slider slider;
         std::unique_ptr<Lcd> lcd;
         std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> attachment;
     };
 
-    void addChoiceButtons (juce::OwnedArray<PanelButton>&, const juce::String& paramId,
-                           const juce::StringArray& names, float fontSize);
-
     FrazzlerAudioProcessor& proc;
     std::atomic<float>* powerParam;
+    juce::Image background;
     KnobLookAndFeel knobLnf;
 
     std::array<Knob, 5> knobs;
     juce::OwnedArray<PanelButton> ratioButtons, detectorButtons, characterButtons;
     std::unique_ptr<PanelButton> linkButton;
+    juce::OwnedArray<Led> leds;
+    std::unique_ptr<Led> pilotLamp;
     PowerSwitch powerSwitch;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> linkAttachment, powerAttachment;
     GainReductionMeter meter;

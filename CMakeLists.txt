@@ -70,19 +70,20 @@ if(NOT FRAZZLER_TESTS_ONLY)
     set(OS https://raw.githubusercontent.com/googlefonts/OswaldFont/main/fonts/ttf)
     frazzler_fetch_font(Oswald.ttf     ${OS}/Oswald-SemiBold.ttf ${GF}/oswald/Oswald%5Bwght%5D.ttf)
     frazzler_fetch_font(OswaldBold.ttf ${OS}/Oswald-Bold.ttf     ${OS}/Oswald-SemiBold.ttf ${GF}/oswald/Oswald%5Bwght%5D.ttf)
-    frazzler_fetch_font(PlexMono.ttf   ${GF}/ibmplexmono/IBMPlexMono-SemiBold.ttf)
 
-    if(EXISTS ${FRAZZLER_FONT_DIR}/Oswald.ttf AND EXISTS ${FRAZZLER_FONT_DIR}/OswaldBold.ttf AND EXISTS ${FRAZZLER_FONT_DIR}/PlexMono.ttf)
-        juce_add_binary_data(FrazzlerFonts SOURCES
+    # Faceplate artwork (always) + fonts (when downloaded), compiled into the plug-in.
+    set(FRAZZLER_ASSETS ${CMAKE_CURRENT_SOURCE_DIR}/Resources/panel.png)
+    if(EXISTS ${FRAZZLER_FONT_DIR}/Oswald.ttf AND EXISTS ${FRAZZLER_FONT_DIR}/OswaldBold.ttf)
+        list(APPEND FRAZZLER_ASSETS
             ${FRAZZLER_FONT_DIR}/Oswald.ttf
-            ${FRAZZLER_FONT_DIR}/OswaldBold.ttf
-            ${FRAZZLER_FONT_DIR}/PlexMono.ttf)
-        set_target_properties(FrazzlerFonts PROPERTIES POSITION_INDEPENDENT_CODE ON)
-        target_link_libraries(Frazzler PRIVATE FrazzlerFonts)
+            ${FRAZZLER_FONT_DIR}/OswaldBold.ttf)
         target_compile_definitions(Frazzler PRIVATE FRAZZLER_HAS_FONTS=1)
     else()
         target_compile_definitions(Frazzler PRIVATE FRAZZLER_HAS_FONTS=0)
     endif()
+    juce_add_binary_data(FrazzlerAssets SOURCES ${FRAZZLER_ASSETS})
+    set_target_properties(FrazzlerAssets PROPERTIES POSITION_INDEPENDENT_CODE ON)
+    target_link_libraries(Frazzler PRIVATE FrazzlerAssets)
 
     target_compile_definitions(Frazzler PUBLIC
         JUCE_WEB_BROWSER=0
