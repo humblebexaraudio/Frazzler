@@ -80,6 +80,19 @@ public:
     void paintButton (juce::Graphics&, bool highlighted, bool down) override;
 };
 
+// Bottom-left faceplate selector: three metal swatches.
+class FinishSelector : public juce::Component
+{
+public:
+    std::function<void (int)> onSelect;
+    void setSelected (int f) { if (f != selected) { selected = f; repaint(); } }
+    void paint (juce::Graphics&) override;
+    void mouseUp (const juce::MouseEvent&) override;
+    juce::Rectangle<float> pillBounds (int i) const;
+private:
+    int selected = 0;
+};
+
 class GainReductionMeter : public juce::Component
 {
 public:
@@ -132,6 +145,7 @@ private:
     PowerSwitch powerSwitch;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> linkAttachment, powerAttachment;
     GainReductionMeter meter;
+    FinishSelector finishSelector;
     bool lastPower = true;
     int finish = -1;
 };

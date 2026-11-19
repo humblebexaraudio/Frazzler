@@ -1,6 +1,7 @@
 #!/bin/bash
 # Builds a shareable macOS installer: Frazzler-<version>.pkg
-# It installs the AU and VST3 for all users in /Library/Audio/Plug-Ins.
+# It installs the AU and VST3 for all users in /Library/Audio/Plug-Ins, and the
+# user guide in /Applications/Humble Bexar Audio.
 #
 # Run it from the Frazzler folder after a Release build:
 #   ./make_installer.sh
@@ -16,6 +17,7 @@ VERSION="1.0.0"
 ID_PREFIX="com.humblebexaraudio.frazzler"
 BUILD_DIR="build"
 OUT="Frazzler-${VERSION}.pkg"
+GUIDE="docs/Frazzler User Guide.pdf"
 
 cd "$(dirname "$0")"
 
@@ -25,14 +27,20 @@ if [[ -z "$AU" || -z "$VST3" ]]; then
     echo "Couldn't find the Release build. Build it first (see README), then run this again." >&2
     exit 1
 fi
-echo "AU:   $AU"
-echo "VST3: $VST3"
+if [[ ! -f "$GUIDE" ]]; then
+    echo "Couldn't find '$GUIDE'. Build it with: python3 docs/make_user_guide.py" >&2
+    exit 1
+fi
+echo "AU:    $AU"
+echo "VST3:  $VST3"
+echo "Guide: $GUIDE"
 
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
-mkdir -p "$WORK/au" "$WORK/vst3"
+mkdir -p "$WORK/au" "$WORK/vst3" "$WORK/docs"
 ditto "$AU"   "$WORK/au/Frazzler.component"
 ditto "$VST3" "$WORK/vst3/Frazzler.vst3"
+cp "$GUIDE" "$WORK/docs/"
 
 # 1. Sign the plug-ins (optional)
 if [[ -n "${APP_CERT:-}" ]]; then
@@ -60,6 +68,8 @@ make_component () {   # root, install location, identifier, output
 }
 make_component "$WORK/au"   "/Library/Audio/Plug-Ins/Components" "${ID_PREFIX}.au"   "$WORK/au.pkg"
 make_component "$WORK/vst3" "/Library/Audio/Plug-Ins/VST3"       "${ID_PREFIX}.vst3" "$WORK/vst3.pkg"
+pkgbuild --root "$WORK/docs" --install-location "/Applications/Humble Bexar Audio" \
+         --identifier "${ID_PREFIX}.guide" --version "$VERSION" "$WORK/guide.pkg"
 
 # 3. Combine into one installer (signed if INST_CERT is set)
 SIGN_ARGS=()
@@ -70,7 +80,7 @@ else
 fi
 rm -f "$OUT"
 productbuild --identifier "${ID_PREFIX}" --version "$VERSION" \
-             --package "$WORK/au.pkg" --package "$WORK/vst3.pkg" \
+             --package "$WORK/au.pkg" --package "$WORK/vst3.pkg" --package "$WORK/guide.pkg" \
              ${SIGN_ARGS[@]+"${SIGN_ARGS[@]}"} "$OUT"
 
 # 4. Notarize and staple (optional, needs a signed installer)

@@ -1,4 +1,4 @@
-# Builds the three clean brushed-metal faceplates (Burnt Orange, Steel Blue, Silver) from the master artwork.
+# Builds the three clean brushed-metal faceplates (Burnt Orange, Gunmetal Blue, Silver) from the master artwork.
 # Only the lettering, pointers, divider line and screws are taken from the artwork; the metal is generated fresh.
 #   python3 tools/make_finishes.py Resources/source/panel.png Resources
 # (needs: pip install opencv-python numpy)
@@ -71,9 +71,10 @@ def bevel_and_corners(img):
 
 def finish(name, base_rgb, ink_rgb, highlight, brush_amt=0.035, light_amt=0.22, seed=1):
     img = plate(base_rgb, brush_amt, light_amt, seed)
-    # engraved lettering: a faint light edge under each stroke, then the ink fill
+    # engraved lettering: a faint edge under each stroke (light under dark ink, dark under light ink)
     hl = np.roll(ink, 1, axis=0) * (1 - ink)
-    img = img * (1 - hl[...,None] * highlight) + np.ones(3, np.float32) * hl[...,None] * highlight
+    edge = np.ones(3, np.float32) if sum(ink_rgb) < 300 else np.zeros(3, np.float32)
+    img = img * (1 - hl[...,None] * highlight) + edge * hl[...,None] * highlight
     inkc = np.array(ink_rgb[::-1], np.float32) / 255
     img = img * (1 - ink[...,None]) + inkc * ink[...,None]
     # chrome screws: the artwork's screws with its copper tint removed, lightly tinted to the finish
@@ -84,9 +85,9 @@ def finish(name, base_rgb, ink_rgb, highlight, brush_amt=0.035, light_amt=0.22, 
     cv2.imwrite(f"{out_dir}/{name}.jpg", (np.clip(img,0,1)*255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 94])
 
 finish("orange", (182, 76, 18),   (20, 10, 4),   0.35, seed=3)   # burnt orange
-finish("steel",  (88, 122, 158),  (12, 18, 28),  0.30, seed=5)   # steel blue
+finish("gunmetal", (54, 70, 90), (222, 228, 236), 0.55, brush_amt=0.05, seed=5)   # gunmetal blue, light lettering
 finish("silver", (196, 199, 204), (16, 16, 18),  0.45, seed=7)   # brushed aluminium
 
 if len(sys.argv) > 3:
-    ims = [cv2.resize(cv2.imread(f"{out_dir}/{n}.jpg"), (844, 466), interpolation=cv2.INTER_AREA) for n in ("orange","steel","silver")]
+    ims = [cv2.resize(cv2.imread(f"{out_dir}/{n}.jpg"), (844, 466), interpolation=cv2.INTER_AREA) for n in ("orange","gunmetal","silver")]
     cv2.imwrite(sys.argv[3], np.vstack([np.hstack(ims[:2]), np.hstack([ims[2], np.zeros_like(ims[2])])]))

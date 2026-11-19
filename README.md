@@ -1,4 +1,4 @@
-# Frazzler — character compressor (AU / VST3 for Logic and other DAWs)
+# Frazzler — character compressor by Humble Bexar Audio (AU / VST3 / AUv3 for macOS, Windows and iOS)
 
 An original compressor plug-in modeled on the behavior of a classic modern-era "character" hardware compressor: fixed threshold driven by an Input knob, a ladder of ratios from 1:1 to a brick-wall **Nuke** mode, program-dependent release, sidechain detector filters, and switchable harmonic distortion modes.
 
@@ -28,12 +28,12 @@ The window is the Frazzler faceplate: a clean brushed-metal plate with the lette
 Turning the power off dims everything and drops the toggle.
 
 ### Faceplate finishes
-**Right-click anywhere on the faceplate** (or click the FRAZZLER logo) to choose a finish. All three are clean brushed metal with no aging or wear:
+Choose a finish with the **FINISH** buttons at the **bottom left of the faceplate**. Right-clicking the faceplate or clicking the FRAZZLER logo gives the same choices. All three are clean brushed metal with no aging or wear, and "HUMBLE BEXAR AUDIO" is engraved at the bottom right:
 
 | Finish | Look | Knob caps |
 |---|---|---|
 | **Burnt Orange** (default) | Brushed burnt-orange metal, black lettering | Bronze |
-| **Steel Blue** | Brushed steel blue, black lettering | Blued steel |
+| **Gunmetal Blue** | Dark blued steel, light lettering | Blued steel |
 | **Silver** | Brushed aluminium, black lettering | Aluminium |
 
 The finish only changes the look. It's saved with your session, and the last finish you pick becomes the default for new instances. That default is stored in `~/Library/Application Support/Humble Bexar Audio/Frazzler.settings`.
@@ -42,6 +42,13 @@ The finish only changes the look. It's saved with your session, and the last fin
 - **Resizing:** drag the corner. The panel scales from half size up to full size (1688 × 932) and keeps its proportions.
 - **Changing the artwork:** the master artwork is `Resources/source/panel.png`. The finishes take only its lettering, pointers, divider line and screws, and generate the metal fresh. After editing it, regenerate them with `python3 tools/make_finishes.py Resources/source/panel.png Resources` (needs `pip install opencv-python numpy`). The colours are at the bottom of that script. Keep the same size and layout, because the control positions are listed in `PluginEditor.cpp` (namespace `geo`).
 - **Fonts:** the knob numbers use **Oswald** (SIL Open Font License), which the first build downloads and embeds. If that download fails, they use Avenir Next Condensed from macOS. Buttons and readouts use the system's Arial Bold.
+
+## User guide
+`docs/Frazzler User Guide.pdf` is the guide for people using the plug-in: installing on macOS, Windows and iOS, every control, the finishes, starting settings, troubleshooting and uninstalling. Both installers include it:
+- **macOS:** `/Applications/Humble Bexar Audio/Frazzler User Guide.pdf`
+- **Windows:** `C:\Program Files\Humble Bexar Audio\Frazzler\`, plus a Start menu shortcut
+
+To change it, edit `docs/make_user_guide.py` and run `python3 docs/make_user_guide.py` (needs `pip install reportlab`). Its screenshots are in `docs/images`.
 
 ## Build (macOS)
 Requirements: Xcode (with its command-line tools), CMake 3.22 or newer (`brew install cmake`), and internet access the first time, because JUCE 8 is downloaded automatically.
@@ -68,6 +75,23 @@ auval -v aufx Frzl Hmbx
 1. Restart Logic. If it doesn't show up, go to **Logic Pro → Settings → Plug-in Manager**, select it and click **Reset & Rescan Selection**.
 2. On any channel strip, open **Audio FX → Audio Units → Humble Bexar Audio → Frazzler**.
 
+## Building for iPhone and iPad (AUv3)
+Requirements: a Mac with Xcode, and an Apple account signed in to Xcode (**Xcode › Settings › Accounts**). A free account works for your own devices; TestFlight and the App Store need a paid Apple Developer Program membership.
+
+```bash
+cd Frazzler
+cmake -B build-ios -G Xcode -DCMAKE_SYSTEM_NAME=iOS
+open build-ios/Frazzler.xcodeproj
+```
+
+1. In Xcode, select the **Frazzler_Standalone** target, then under **Signing & Capabilities** choose your team. Do the same for **Frazzler_AUv3**. If Xcode says the bundle ID is taken, add a suffix to `BUNDLE_ID` in `CMakeLists.txt` and run the cmake command again.
+2. Plug in your iPhone or iPad, pick it as the run destination, choose the **Frazzler_Standalone** scheme and press **Run**.
+3. Open Frazzler once on the device. Then add it as an effect in GarageBand, Logic Pro for iPad, AUM, Cubasis or any AUv3 host (**Audio Units › Humble Bexar Audio › Frazzler**).
+
+Apps installed this way with a free account expire after 7 days. For longer, or to share with others, archive it (**Product › Archive**) and upload to TestFlight or the App Store with a paid account. iOS has no installer files like the Mac and Windows ones; apps reach other people only through TestFlight or the App Store.
+
+The GitHub build compiles the iOS version too (unsigned) to check that it builds.
+
 ## Starting points
 - **Drum room smash:** Nuke, attack 0.1 ms, release 400 ms, Input +20, Dist 3, Mix 40 %.
 - **Vocal control:** 4:1 or 6:1, attack 5 ms, release 200 ms, Detector HP, enough Input for 4–6 dB of reduction.
@@ -85,15 +109,18 @@ cmake --build build-tests
 ```
 
 ## Making an installer to share
-After a Release build, run `./make_installer.sh`. It creates `Frazzler-1.0.0.pkg`, which installs the AU and VST3 for all users.
+After a Release build, run `./make_installer.sh`. It creates `Frazzler-1.0.0.pkg`, which installs the AU and VST3 for all users, plus the user guide in `/Applications/Humble Bexar Audio`.
 
 - **Unsigned** (free): works, but macOS blocks it the first time. The other person has to double-click it, then go to **System Settings → Privacy & Security** and click **Open Anyway**.
 - **Signed and notarized** (needs a paid Apple Developer account): opens with no warnings. Create "Developer ID Application" and "Developer ID Installer" certificates, run `xcrun notarytool store-credentials frazzler-notary` once, then set `APP_CERT`, `INST_CERT` and `NOTARY_PROFILE` (see the top of the script) before running it.
 
 ## Building installers on GitHub (no Mac or PC needed)
-Push this folder to a GitHub repository. The workflow in `.github/workflows/build.yml` runs on every push. It runs the DSP tests, then builds:
+Push this folder to a GitHub repository. The workflow in `.github/workflows/build.yml` runs on every push. It runs the DSP tests, publishes the user guide, then builds:
 - **Frazzler-1.0.0.pkg** for macOS (AU + VST3, universal), on GitHub's Mac machines
 - **Frazzler-1.0.0-Windows-Setup.exe** for Windows (VST3, made with Inno Setup from `installer/Frazzler.iss`)
+- the iOS AUv3 and app, unsigned, to check that it compiles
+
+Both installers include the user guide.
 
 When the run finishes, download both from the run's **Artifacts** section on the **Actions** tab. To run it by hand, open **Actions → Build installers → Run workflow**.
 

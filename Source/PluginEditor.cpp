@@ -30,6 +30,8 @@ const R meterWell { 82, 801, 1520, 70 };      // inner black well (the copper be
 constexpr float segX0 = 100, segPitch = 62.27f, segW = 56, segY = 812, segH = 19;
 
 const juce::Point<float> lamp { 1450, 66 };
+const R finishSelector { 76, 886, 590, 36 };   // bottom left, between the screws
+const R brand { 1100, 886, 512, 36 };          // bottom right
 const R powerSwitch { 1538, 18, 80, 96 };
 }
 
@@ -103,11 +105,37 @@ static void glowText (juce::Graphics& g, const juce::String& text, R r, Colour c
 }
 
 // =============================================================================================
+// Lettering on each finish: dark ink on Burnt Orange and Silver, light ink on Gunmetal Blue.
+static Colour inkFor (int finish)  { return finish == FrazzlerAudioProcessor::GunmetalBlue ? Colour (0xffdee4ec) : Colour (0xff140c06); }
+static Colour edgeFor (int finish) { return finish == FrazzlerAudioProcessor::GunmetalBlue ? Colour (0x99000000) : Colour (0x59ffffff); }
+
+static void engravedText (juce::Graphics& g, const juce::String& text, const juce::Font& f, R r,
+                          juce::Justification j, int finish)
+{
+    g.setFont (f);
+    g.setColour (edgeFor (finish));
+    g.drawText (text, r.translated (0.0f, 1.0f), j, false);
+    g.setColour (inkFor (finish));
+    g.drawText (text, r, j, false);
+}
+
+// The colours of each finish's metal, for the selector swatches (top, bottom).
+static std::pair<Colour, Colour> swatchFor (int finish)
+{
+    switch (finish)
+    {
+        case FrazzlerAudioProcessor::GunmetalBlue: return { Colour (0xff5d7290), Colour (0xff2a3546) };
+        case FrazzlerAudioProcessor::Silver:       return { Colour (0xffeceef2), Colour (0xffa4a8ae) };
+        default:                                   return { Colour (0xffd8661c), Colour (0xff8e3a0c) };
+    }
+}
+
+// =============================================================================================
 KnobLookAndFeel::Metal KnobLookAndFeel::metalFor (int finish)
 {
     switch (finish)
     {
-        case FrazzlerAudioProcessor::SteelBlue:    // blued steel
+        case FrazzlerAudioProcessor::GunmetalBlue: // blued steel
             return { Colour (0xffb4c4d8), Colour (0xff566a82), Colour (0xff121822), Colour (0xffc4d2e4),
                      Colour (0xff324052), Colour (0xff26303c), Colour (0xff080a0e), Colour (0xffdce6f2) };
         case FrazzlerAudioProcessor::Silver:       // brushed aluminium
@@ -409,6 +437,65 @@ void PowerSwitch::paintButton (juce::Graphics& g, bool, bool)
 }
 
 // =============================================================================================
+juce::Rectangle<float> FinishSelector::pillBounds (int i) const
+{
+    constexpr float labelW = 86.0f, pillW = 156.0f, gap = 10.0f;
+    return { labelW + (float) i * (pillW + gap), 4.0f, pillW, 28.0f };
+}
+
+void FinishSelector::paint (juce::Graphics& g)
+{
+    engravedText (g, "FINISH", Fonts::label (15.0f).withExtraKerningFactor (0.12f),
+                  { 0.0f, 0.0f, 84.0f, 36.0f }, juce::Justification::centredLeft, selected);
+
+    const auto& names = FrazzlerAudioProcessor::finishNames();
+    for (int i = 0; i < names.size(); ++i)
+    {
+        const auto r = pillBounds (i);
+        const bool on = i == selected;
+        juce::Path p; p.addRoundedRectangle (r, 6.0f);
+        juce::DropShadow (juce::Colours::black.withAlpha (0.45f), 6, { 0, 3 }).drawForPath (g, p);
+
+        auto [top, bottom] = swatchFor (i);
+        g.setGradientFill (juce::ColourGradient (top, 0.0f, r.getY(), bottom, 0.0f, r.getBottom(), false));
+        g.fillPath (p);
+        // brushed streaks
+        juce::Random rng (i + 7);
+        for (int k = 0; k < 26; ++k)
+        {
+            g.setColour (rng.nextBool() ? Colour (0x12ffffff) : Colour (0x10000000));
+            g.fillRect (r.getX() + 4.0f + rng.nextFloat() * (r.getWidth() - 30.0f),
+                        r.getY() + 3.0f + rng.nextFloat() * (r.getHeight() - 6.0f), 8.0f + rng.nextFloat() * 20.0f, 1.0f);
+        }
+        g.setColour (Colour (0x55ffffff));
+        g.drawLine (r.getX() + 5.0f, r.getY() + 1.0f, r.getRight() - 5.0f, r.getY() + 1.0f, 1.0f);
+
+        if (on)
+        {
+            glowRect (g, r, 6.0f, Colour (0xffffa020), 4.0f, 0.9f);
+            g.setColour (Colour (0xffffb21e));
+            g.drawRoundedRectangle (r.reduced (0.5f), 6.0f, 2.0f);
+        }
+        else
+        {
+            g.setColour (Colour (0xcc0a0705));
+            g.drawRoundedRectangle (r.reduced (0.5f), 6.0f, 1.2f);
+        }
+
+        g.setFont (Fonts::label (13.5f).withExtraKerningFactor (0.04f));
+        g.setColour (i == FrazzlerAudioProcessor::GunmetalBlue ? Colour (0xffe8edf3) : Colour (0xff1a0f08));
+        g.drawText (names[i].toUpperCase(), r.translated (0.0f, 0.5f), juce::Justification::centred, false);
+    }
+}
+
+void FinishSelector::mouseUp (const juce::MouseEvent& e)
+{
+    for (int i = 0; i < FrazzlerAudioProcessor::NumFinishes; ++i)
+        if (pillBounds (i).contains (e.position) && onSelect != nullptr)
+            onSelect (i);
+}
+
+// =============================================================================================
 void GainReductionMeter::setValue (float grDb)
 {
     const float prev = shown;
@@ -516,6 +603,15 @@ Faceplate::Faceplate (FrazzlerAudioProcessor& p)
 
     addAndMakeVisible (meter);
 
+    finishSelector.setTitle ("Faceplate finish");
+    finishSelector.setSelected (finish);
+    finishSelector.onSelect = [this] (int f)
+    {
+        proc.setFinish (f);
+        setFinish (f);
+    };
+    addAndMakeVisible (finishSelector);
+
     setSize (designW, designH);
     timerCallback();
     for (auto* l : leds) l->repaint();
@@ -591,11 +687,12 @@ void Faceplate::setFinish (int f)
     finish = f;
     switch (f)
     {
-        case FrazzlerAudioProcessor::SteelBlue: background = juce::ImageCache::getFromMemory (BinaryData::steel_jpg,  BinaryData::steel_jpgSize);  break;
+        case FrazzlerAudioProcessor::GunmetalBlue: background = juce::ImageCache::getFromMemory (BinaryData::gunmetal_jpg, BinaryData::gunmetal_jpgSize); break;
         case FrazzlerAudioProcessor::Silver:    background = juce::ImageCache::getFromMemory (BinaryData::silver_jpg, BinaryData::silver_jpgSize); break;
         default:                                background = juce::ImageCache::getFromMemory (BinaryData::orange_jpg, BinaryData::orange_jpgSize); break;
     }
     knobLnf.metal = KnobLookAndFeel::metalFor (f);
+    finishSelector.setSelected (f);
     repaint();
     for (auto& k : knobs)
         k.slider.repaint();
@@ -673,6 +770,9 @@ void Faceplate::paint (juce::Graphics& g)
     g.setGradientFill (juce::ColourGradient (juce::Colours::white.withAlpha (0.10f), 0.0f, bezel.getY(),
                                             juce::Colours::white.withAlpha (0.0f), 0.0f, bezel.getBottom(), false));
     g.fillRoundedRectangle (bezel, 11.0f);
+
+    engravedText (g, "HUMBLE BEXAR AUDIO", Fonts::label (17.0f).withExtraKerningFactor (0.22f),
+                  geo::brand, juce::Justification::centredRight, finish);
 }
 
 void Faceplate::resized()
@@ -699,6 +799,7 @@ void Faceplate::resized()
     pilotLamp->setBounds (R (geo::lamp.x - 70.0f, geo::lamp.y - 60.0f, 140.0f, 120.0f).toNearestInt());
     powerSwitch.setBounds (geo::powerSwitch.toNearestInt());
     meter.setBounds (geo::meterWell.toNearestInt());
+    finishSelector.setBounds (geo::finishSelector.toNearestInt());
 
     // the LEDs sit above the buttons so their glow isn't clipped
     for (auto* l : leds) l->toFront (false);

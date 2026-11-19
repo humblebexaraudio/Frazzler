@@ -1,11 +1,22 @@
 cmake_minimum_required(VERSION 3.22)
 
+# Platforms
+#   macOS:   cmake -B build -G Xcode                      -> AU + VST3 + Standalone (universal)
+#   Windows: cmake -B build                               -> VST3 + Standalone
+#   iOS:     cmake -B build-ios -G Xcode -DCMAKE_SYSTEM_NAME=iOS -> AUv3 + its container app
+if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
+    set(FRAZZLER_IOS TRUE)
+    set(CMAKE_OSX_DEPLOYMENT_TARGET "15.0" CACHE STRING "")
+else()
+    set(FRAZZLER_IOS FALSE)
+    set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "")
+    set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "")
+endif()
+
 project(Frazzler VERSION 1.0.0)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "")
-set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "")
 
 option(FRAZZLER_TESTS_ONLY "Build only the JUCE-free DSP tests" OFF)
 
@@ -17,7 +28,13 @@ if(NOT FRAZZLER_TESTS_ONLY)
         GIT_SHALLOW TRUE)
     FetchContent_MakeAvailable(JUCE)
 
-    set(FRAZZLER_FORMATS AU VST3 Standalone CACHE STRING "Plug-in formats to build")
+    if(FRAZZLER_IOS)
+        set(FRAZZLER_FORMATS AUv3 Standalone CACHE STRING "Plug-in formats to build")
+        set(FRAZZLER_COPY FALSE)
+    else()
+        set(FRAZZLER_FORMATS AU VST3 Standalone CACHE STRING "Plug-in formats to build")
+        set(FRAZZLER_COPY TRUE)
+    endif()
 
     juce_add_plugin(Frazzler
         COMPANY_NAME "Humble Bexar Audio"
@@ -32,7 +49,13 @@ if(NOT FRAZZLER_TESTS_ONLY)
         IS_MIDI_EFFECT FALSE
         AU_MAIN_TYPE kAudioUnitType_Effect
         VST3_CATEGORIES Fx Dynamics
-        COPY_PLUGIN_AFTER_BUILD TRUE)
+        COPY_PLUGIN_AFTER_BUILD ${FRAZZLER_COPY}
+        # iOS: the container app can process the microphone/interface input on its own
+        MICROPHONE_PERMISSION_ENABLED TRUE
+        MICROPHONE_PERMISSION_TEXT "Frazzler processes audio from your microphone or audio interface."
+        BACKGROUND_AUDIO_ENABLED TRUE
+        IPHONE_SCREEN_ORIENTATIONS UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+        IPAD_SCREEN_ORIENTATIONS UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight)
 
     target_sources(Frazzler PRIVATE
         Source/PluginProcessor.cpp
@@ -74,7 +97,7 @@ if(NOT FRAZZLER_TESTS_ONLY)
     # Faceplate finishes (always) + fonts (when downloaded), compiled into the plug-in.
     set(FRAZZLER_ASSETS
         ${CMAKE_CURRENT_SOURCE_DIR}/Resources/orange.jpg
-        ${CMAKE_CURRENT_SOURCE_DIR}/Resources/steel.jpg
+        ${CMAKE_CURRENT_SOURCE_DIR}/Resources/gunmetal.jpg
         ${CMAKE_CURRENT_SOURCE_DIR}/Resources/silver.jpg)
     if(EXISTS ${FRAZZLER_FONT_DIR}/Oswald.ttf AND EXISTS ${FRAZZLER_FONT_DIR}/OswaldBold.ttf)
         list(APPEND FRAZZLER_ASSETS
@@ -104,5 +127,7 @@ if(NOT FRAZZLER_TESTS_ONLY)
 endif()
 
 # JUCE-free DSP tests: cmake -B build-tests -DFRAZZLER_TESTS_ONLY=ON && cmake --build build-tests && ./build-tests/frazzler_tests
-add_executable(frazzler_tests tests/core_test.cpp)
-target_include_directories(frazzler_tests PRIVATE Source)
+if(NOT FRAZZLER_IOS)
+    add_executable(frazzler_tests tests/core_test.cpp)
+    target_include_directories(frazzler_tests PRIVATE Source)
+endif()

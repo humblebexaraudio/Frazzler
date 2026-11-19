@@ -18,6 +18,11 @@ jobs:
           cmake --build build-tests
           ./build-tests/frazzler_tests
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Frazzler-User-Guide
+          path: docs/Frazzler User Guide.pdf
+
   macos:
     needs: tests
     runs-on: macos-14
@@ -75,6 +80,18 @@ jobs:
         with:
           name: Frazzler-macOS-installer
           path: Frazzler-*.pkg
+
+  ios:
+    needs: tests
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      # Compiles the AUv3 and its container app for iPhone/iPad (unsigned).
+      # Installing on a device needs your Apple developer team: see the User Guide / README.
+      - name: Build for iOS (AUv3 + app)
+        run: |
+          cmake -B build-ios -G Xcode -DCMAKE_SYSTEM_NAME=iOS
+          cmake --build build-ios --config Release -- -sdk iphoneos CODE_SIGNING_ALLOWED=NO -quiet
 
   windows:
     needs: tests

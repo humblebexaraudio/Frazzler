@@ -1,10 +1,15 @@
 ; Windows installer for Frazzler (Inno Setup 6).
 ; Build:  iscc /DVST3Dir="<path to Frazzler.vst3>" installer\Frazzler.iss
 ; Output: installer\Output\Frazzler-<version>-Windows-Setup.exe
+; Installs the VST3 and the user guide (with a Start menu shortcut).
 
 #define AppName "Frazzler"
 #define AppVersion "1.0.0"
 #define Company "Humble Bexar Audio"
+#define GuideName "Frazzler User Guide.pdf"
+#ifndef GuideFile
+  #define GuideFile "..\docs\Frazzler User Guide.pdf"
+#endif
 #ifndef VST3Dir
   #define VST3Dir "..\build\Frazzler_artefacts\Release\VST3\Frazzler.vst3"
 #endif
@@ -28,6 +33,15 @@ WizardStyle=modern
 
 [Files]
 Source: "{#VST3Dir}\*"; DestDir: "{commoncf64}\VST3\{#AppName}.vst3"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#GuideFile}"; DestDir: "{commonpf64}\{#Company}\{#AppName}"; DestName: "{#GuideName}"; Flags: ignoreversion
+
+[Icons]
+Name: "{commonprograms}\{#Company}\{#AppName} User Guide"; Filename: "{commonpf64}\{#Company}\{#AppName}\{#GuideName}"
+
+[Run]
+Filename: "{commonpf64}\{#Company}\{#AppName}\{#GuideName}"; Description: "Open the Frazzler User Guide"; Flags: postinstall shellexec skipifsilent nowait unchecked
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{commoncf64}\VST3\{#AppName}.vst3"
+Type: dirifempty; Name: "{commonpf64}\{#Company}\{#AppName}"
+Type: dirifempty; Name: "{commonpf64}\{#Company}"
