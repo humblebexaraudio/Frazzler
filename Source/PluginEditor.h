@@ -80,7 +80,7 @@ public:
     void paintButton (juce::Graphics&, bool highlighted, bool down) override;
 };
 
-// Bottom-left faceplate selector: three metal swatches.
+// Bottom-left faceplate selector: FINISH label and four metal swatches (laid out as on SoftSpoken).
 class FinishSelector : public juce::Component
 {
 public:
@@ -88,7 +88,7 @@ public:
     void setSelected (int f) { if (f != selected) { selected = f; repaint(); } }
     void paint (juce::Graphics&) override;
     void mouseUp (const juce::MouseEvent&) override;
-    juce::Rectangle<float> pillBounds (int i) const;
+    juce::Rectangle<float> pillBounds (int slot) const;
 private:
     int selected = 0;
 };

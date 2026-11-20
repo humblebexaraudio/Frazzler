@@ -1,4 +1,4 @@
-# Builds the three clean brushed-metal faceplates (Burnt Orange, Gunmetal Blue, Silver, Vintage) from the master artwork.
+# Builds the three clean brushed-metal faceplates (Silver, Gunmetal Blue, Burnt Orange, Vintage) from the master artwork.
 # Only the lettering, pointers, divider line and screws are taken from the artwork; the metal is generated fresh.
 #   python3 tools/make_finishes.py Resources/source/panel.png Resources
 # (needs: pip install opencv-python numpy)
@@ -69,8 +69,12 @@ def bevel_and_corners(img):
     bg = np.array([0x14, 0x17, 0x1b], np.float32) / 255
     return img * inside[...,None] + bg * (1 - inside[...,None])
 
-def finish(name, base_rgb, ink_rgb, highlight, brush_amt=0.035, light_amt=0.22, seed=1):
+def finish(name, base_rgb, ink_rgb, highlight, brush_amt=0.035, light_amt=0.22, seed=1, worn=0.0):
     img = plate(base_rgb, brush_amt, light_amt, seed)
+    if worn > 0:
+        # darker, handled edges (a soft falloff over the outer ~90 px), no patina
+        edge = np.minimum(np.minimum(xx, W-1-xx), np.minimum(yy, H-1-yy))
+        img = img * (1 - worn * np.exp(-edge / 45.0))[...,None]
     # engraved lettering: a faint edge under each stroke (light under dark ink, dark under light ink)
     hl = np.roll(ink, 1, axis=0) * (1 - ink)
     edge = np.ones(3, np.float32) if sum(ink_rgb) < 300 else np.zeros(3, np.float32)
@@ -84,11 +88,11 @@ def finish(name, base_rgb, ink_rgb, highlight, brush_amt=0.035, light_amt=0.22, 
     img = bevel_and_corners(img)
     cv2.imwrite(f"{out_dir}/{name}.jpg", (np.clip(img,0,1)*255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 94])
 
-finish("orange", (182, 76, 18),   (20, 10, 4),   0.35, seed=3)   # burnt orange
-finish("gunmetal", (54, 70, 90), (222, 228, 236), 0.55, brush_amt=0.05, seed=5)   # gunmetal blue, light lettering
-finish("silver", (196, 199, 204), (16, 16, 18),  0.45, seed=7)   # brushed aluminium
-finish("vintage", (184, 148, 90), (28, 18, 8), 0.40, seed=9)   # vintage brushed brass
+finish("silver",   (196, 199, 204), (16, 16, 18),    0.45, seed=7)                    # brushed aluminium, black lettering
+finish("gunmetal", (54, 70, 90),    (222, 228, 236), 0.55, brush_amt=0.05, seed=5)   # dark blued steel, white lettering
+finish("orange",   (182, 76, 18),   (240, 236, 228), 0.55, seed=3)                    # burnt orange, white lettering
+finish("vintage",  (200, 180, 136), (54, 34, 16),    0.40, seed=9, worn=0.32)         # champagne brass, dark brown lettering, darker edges
 
 if len(sys.argv) > 3:
-    ims = [cv2.resize(cv2.imread(f"{out_dir}/{n}.jpg"), (844, 466), interpolation=cv2.INTER_AREA) for n in ("orange","gunmetal","silver","vintage")]
+    ims = [cv2.resize(cv2.imread(f"{out_dir}/{n}.jpg"), (844, 466), interpolation=cv2.INTER_AREA) for n in ("silver","gunmetal","orange","vintage")]
     cv2.imwrite(sys.argv[3], np.vstack([np.hstack(ims[:2]), np.hstack(ims[2:])]))

@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.22)
 
 # Platforms
-#   macOS:   cmake -B build -G Xcode                      -> AU + VST3 + Standalone (universal, macOS 10.13+)
+#   macOS:   cmake -B build -G Xcode                      -> AU + VST3 + Standalone (universal, macOS 12+)
 #   Windows: cmake -B build                               -> VST3 + Standalone
 #   iOS:     cmake -B build-ios -G Xcode -DCMAKE_SYSTEM_NAME=iOS -> AUv3 + its container app
 if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
@@ -10,10 +10,8 @@ if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
 else()
     set(FRAZZLER_IOS FALSE)
     set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "")
-    # Oldest macOS the plug-in runs on. 10.13 is the oldest current Xcode can target (Apple Silicon
-    # always needs 11.0, which Xcode applies to that half automatically). JUCE itself supports 10.11:
-    # building with Xcode 13 or earlier on an Intel Mac, you can pass -DCMAKE_OSX_DEPLOYMENT_TARGET=10.11.
-    set(CMAKE_OSX_DEPLOYMENT_TARGET "10.13" CACHE STRING "Minimum macOS version")
+    # Oldest macOS the plug-in runs on: macOS 12 Monterey (covers 12.7.x and everything newer).
+    set(CMAKE_OSX_DEPLOYMENT_TARGET "12.0" CACHE STRING "Minimum macOS version")
 endif()
 
 project(Frazzler VERSION 1.0.0)

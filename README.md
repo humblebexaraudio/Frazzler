@@ -28,14 +28,14 @@ The window is the Frazzler faceplate: a clean brushed-metal plate with the lette
 Turning the power off dims everything and drops the toggle.
 
 ### Faceplate finishes
-Choose a finish with the **FINISH** buttons at the **bottom left of the faceplate**. Right-clicking the faceplate or clicking the FRAZZLER logo gives the same choices. All four are clean brushed metal with no aging or wear, and "HUMBLE BEXAR AUDIO" is engraved at the bottom right:
+Choose a finish with the four **FINISH** swatches at the **bottom left of the faceplate**, laid out as on SoftSpoken: the selected swatch has an amber outline and its name is shown beside the swatches. Right-clicking the faceplate or clicking the FRAZZLER logo gives the same choices. All four are clean brushed metal with no wear or patina, and "HUMBLE BEXAR AUDIO" is engraved at the bottom right (the top right holds the power switch):
 
-| Finish | Look | Knob caps |
-|---|---|---|
-| **Burnt Orange** (default) | Brushed burnt-orange metal, black lettering | Bronze |
-| **Gunmetal Blue** | Dark blued steel, light lettering | Blued steel |
-| **Silver** | Brushed aluminium, black lettering | Aluminium |
-| **Vintage** | Brushed brass, dark lettering | Polished brass |
+| Finish | Look | Lettering | Knob caps |
+|---|---|---|---|
+| **Silver** (default) | Brushed aluminium | Black | Aluminium |
+| **Gunmetal Blue** | Dark blued steel | White | Blued steel |
+| **Burnt Orange** | Brushed burnt-orange metal | White | Bronze |
+| **Vintage** | Champagne brass with darker edges | Dark brown | Brass |
 
 The finish only changes the look. It's saved with your session, and the last finish you pick becomes the default for new instances. That default is stored in `~/Library/Application Support/Humble Bexar Audio/Frazzler.settings`.
 
@@ -65,7 +65,7 @@ The build copies the plug-in here automatically:
 - `~/Library/Audio/Plug-Ins/VST3/Frazzler.vst3` (Ableton, Cubase, Reaper, Studio One, FL Studio, Bitwig…)
 - The standalone app is in `build/Frazzler_artefacts/Release/Standalone/`
 
-The binary is universal (Apple Silicon and Intel) and runs on **macOS 10.13 (High Sierra) or later**. That's the oldest version current Xcode can build for. To reach macOS 10.11 or 10.12, build on an Intel Mac with Xcode 13 or earlier and add `-DCMAKE_OSX_DEPLOYMENT_TARGET=10.11` to the first cmake command.
+The binary is universal (Apple Silicon and Intel) and runs on **macOS 12.7 (Monterey) or later**.
 
 **Windows:** the same CMake project builds a VST3 with Visual Studio 2022 (`cmake -B build` then `cmake --build build --config Release`). AU is skipped automatically. To pick formats yourself, pass `-DFRAZZLER_FORMATS="VST3;Standalone"`.
 

@@ -25,12 +25,12 @@ const juce::StringArray& FrazzlerAudioProcessor::finishNames()
 
 int FrazzlerAudioProcessor::defaultFinish()
 {
-    return settings != nullptr ? juce::jlimit (0, NumFinishes - 1, settings->getIntValue ("faceplate", BurntOrange)) : BurntOrange;
+    return settings != nullptr ? juce::jlimit (0, NumFinishes - 1, settings->getIntValue ("faceplate", Silver)) : Silver;
 }
 
 int FrazzlerAudioProcessor::getFinish() const
 {
-    return juce::jlimit (0, NumFinishes - 1, (int) apvts.state.getProperty ("faceplate", BurntOrange));
+    return juce::jlimit (0, NumFinishes - 1, (int) apvts.state.getProperty ("faceplate", Silver));
 }
 
 void FrazzlerAudioProcessor::setFinish (int f)

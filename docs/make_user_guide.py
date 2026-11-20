@@ -112,7 +112,7 @@ s += [P("Welcome", h1),
         "This guide covers installing it, every control on the panel, some starting settings and what to do "
         "if something doesn't work."),
       P("What's in the box", h3)]
-s += B(["<b>macOS:</b> Audio Unit (AU) and VST3, for Apple Silicon and Intel Macs running macOS 10.13 (High Sierra) or later.",
+s += B(["<b>macOS:</b> Audio Unit (AU) and VST3, for Apple Silicon and Intel Macs running macOS 12.7 (Monterey) or later.",
         "<b>Windows:</b> 64-bit VST3 for Windows 10 or 11.",
         "<b>iPhone and iPad:</b> AUv3, for iOS / iPadOS 15 or later, plus a stand-alone Frazzler app.",
         "<b>Mono and stereo:</b> works on mono and stereo tracks and buses."])
@@ -159,7 +159,7 @@ s += [P("Apps installed from Xcode with a free Apple account stop opening after 
 
 # --- 3. Quick start -----------------------------------------------------------------------------
 s += [Spacer(1, 10), P("2. Quick start", h1),
-      picture("panel.jpg", FW, "The Frazzler panel (Burnt Orange finish)")]
+      picture("panel.jpg", FW, "The Frazzler panel (Silver finish)")]
 s += N(["Insert Frazzler on a track or bus. It opens at 4:1, with Input at 0 dB, so nothing is being compressed yet.",
         "Play your audio and turn <b>INPUT</b> up. Frazzler's threshold is fixed, so more input means more compression. "
         "Watch the <b>GAIN REDUCTION</b> meter: 3\u20136 dB is gentle, 10 dB and up is heavy.",
@@ -214,15 +214,16 @@ s += B(["<b>Power switch (top right):</b> flick it down to bypass Frazzler. The 
 
 # --- 5. Finishes & window -------------------------------------------------------------------------
 s += [Spacer(1, 10), P("4. Faceplate finishes and the window", h1),
-      P("Choose a finish with the <b>FINISH</b> buttons at the bottom left of the faceplate. You can also right-click "
+      P("Choose a finish by clicking one of the four <b>FINISH</b> swatches at the bottom left of the faceplate. The selected "
+        "swatch has an amber outline, and the finish\u2019s name is shown next to the swatches. You can also right-click "
         "anywhere on the faceplate, or click the FRAZZLER logo, for the same choices."),
-      picture("bottom.jpg", FW, "The FINISH selector (bottom left) and the Humble Bexar Audio engraving"),
-      picture("finishes.jpg", FW * 0.92, "Burnt Orange, Gunmetal Blue, Silver and Vintage"),
+      picture("bottom.jpg", FW, "The FINISH swatches (bottom left) and the Humble Bexar Audio engraving"),
+      picture("finishes.jpg", FW * 0.92, "Silver, Gunmetal Blue, Burnt Orange and Vintage"),
       table([["Finish", "Look"],
-             ["Burnt Orange", "Brushed burnt-orange metal, black lettering, bronze knob caps. This is the default."],
-             ["Gunmetal Blue", "Dark blued steel, light lettering, blued-steel knob caps."],
-             ["Silver", "Brushed aluminium, black lettering, aluminium knob caps."],
-             ["Vintage", "Brushed brass with dark lettering and polished brass knob caps, for a classic studio look."]],
+             ["Silver", "Brushed aluminium, black lettering, aluminium knob caps. This is the default."],
+             ["Gunmetal Blue", "Dark blued steel, white lettering, blued-steel knob caps."],
+             ["Burnt Orange", "Brushed burnt-orange metal, white lettering, bronze knob caps."],
+             ["Vintage", "Champagne brass with darker edges, dark brown lettering and brass knob caps."]],
             [1.2 * inch, FW - 1.2 * inch]),
       Spacer(1, 6)]
 s += B(["The finish only changes the look. It never changes the sound.",
@@ -261,7 +262,7 @@ s += [Spacer(1, 10), P("6. Troubleshooting", h1),
              ["Too loud after compression", "Turn OUTPUT down. Remember that INPUT raises the level as well as the compression."],
              ["The window is too big or small", "Drag the window's bottom-right corner."],
              ["On iPhone/iPad the plug-in isn't listed", "Open the Frazzler app once, then restart the host. Apps installed from Xcode with a free account expire after 7 days, so reinstall them."],
-             ["An old session opens with a different finish", "Sessions saved before the finishes existed open in Burnt Orange. Choose your finish again and save."]],
+             ["An old session opens with a different finish", "Sessions saved before the finishes existed open in Silver. Choose your finish again and save."]],
             [1.9 * inch, FW - 1.9 * inch])]
 
 # --- 8. Uninstalling ------------------------------------------------------------------------------
@@ -277,7 +278,7 @@ s += [P("/Library/Audio/Plug-Ins/Components/Frazzler.component<br/>/Library/Audi
 # --- 9. Specs -----------------------------------------------------------------------------------
 s += [PageBreak(), P("8. Specifications", h1),
       table([["", ""],
-             ["Formats", "macOS: AU, VST3, stand-alone app (universal: Apple Silicon and Intel, macOS 10.13+)<br/>"
+             ["Formats", "macOS: AU, VST3, stand-alone app (universal: Apple Silicon and Intel, macOS 12.7 or later)<br/>"
                          "Windows: VST3, 64-bit (Windows 10/11)<br/>iOS / iPadOS: AUv3 and app (iOS 15+)"],
              ["Channels", "Mono or stereo, in = out"],
              ["Threshold", "Fixed at \u221218 dBFS (set the amount with INPUT)"],
@@ -288,7 +289,7 @@ s += [PageBreak(), P("8. Specifications", h1),
              ["Processing", "2\u00d7 oversampling for alias-free distortion. Latency is a few samples and is reported to your DAW automatically."],
              ["Sample rates", "Any rate your DAW or device runs at"],
              ["Bypass", "Click-free power switch, latency-matched"],
-             ["Faceplate", "Burnt Orange, Gunmetal Blue, Silver or Vintage. Resizable from 50 % to 100 %."]],
+             ["Faceplate", "Silver, Gunmetal Blue, Burnt Orange or Vintage. Resizable from 50 % to 100 %."]],
             [1.35 * inch, FW - 1.35 * inch], header=False),
       Spacer(1, 18),
       P("Credits", h3),

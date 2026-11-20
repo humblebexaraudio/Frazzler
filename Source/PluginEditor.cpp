@@ -30,7 +30,7 @@ const R meterWell { 82, 801, 1520, 70 };      // inner black well (the copper be
 constexpr float segX0 = 100, segPitch = 62.27f, segW = 56, segY = 812, segH = 19;
 
 const juce::Point<float> lamp { 1450, 66 };
-const R finishSelector { 76, 886, 760, 36 };   // bottom left, between the screws
+const R finishSelector { 76, 886, 560, 36 };   // bottom left, between the screws
 const R brand { 1100, 886, 512, 36 };          // bottom right
 const R powerSwitch { 1538, 18, 80, 96 };
 }
@@ -106,8 +106,19 @@ static void glowText (juce::Graphics& g, const juce::String& text, R r, Colour c
 
 // =============================================================================================
 // Lettering on each finish: dark ink on Burnt Orange and Silver, light ink on Gunmetal Blue.
-static Colour inkFor (int finish)  { return finish == FrazzlerAudioProcessor::GunmetalBlue ? Colour (0xffdee4ec) : Colour (0xff140c06); }
-static Colour edgeFor (int finish) { return finish == FrazzlerAudioProcessor::GunmetalBlue ? Colour (0x99000000) : Colour (0x59ffffff); }
+// Lettering on each finish (as on SoftSpoken): black on Silver, white on Gunmetal Blue and Burnt Orange,
+// dark brown on Vintage.
+static bool lightInk (int finish)  { return finish == FrazzlerAudioProcessor::GunmetalBlue || finish == FrazzlerAudioProcessor::BurntOrange; }
+static Colour inkFor (int finish)
+{
+    if (lightInk (finish)) return Colour (0xffeeeae4);
+    return finish == FrazzlerAudioProcessor::Vintage ? Colour (0xff36220f) : Colour (0xff141416);
+}
+static Colour edgeFor (int finish) { return lightInk (finish) ? Colour (0x99000000) : Colour (0x59ffffff); }
+
+// Finishes in the order they're offered (as on SoftSpoken). Stored values stay the same.
+static const int finishOrder[] = { FrazzlerAudioProcessor::Silver, FrazzlerAudioProcessor::GunmetalBlue,
+                                   FrazzlerAudioProcessor::BurntOrange, FrazzlerAudioProcessor::Vintage };
 
 static void engravedText (juce::Graphics& g, const juce::String& text, const juce::Font& f, R r,
                           juce::Justification j, int finish)
@@ -126,7 +137,7 @@ static std::pair<Colour, Colour> swatchFor (int finish)
     {
         case FrazzlerAudioProcessor::GunmetalBlue: return { Colour (0xff5d7290), Colour (0xff2a3546) };
         case FrazzlerAudioProcessor::Silver:       return { Colour (0xffeceef2), Colour (0xffa4a8ae) };
-        case FrazzlerAudioProcessor::Vintage:      return { Colour (0xffdcc08a), Colour (0xff8c6c38) };
+        case FrazzlerAudioProcessor::Vintage:      return { Colour (0xffe6d4aa), Colour (0xff9c8658) };
         default:                                   return { Colour (0xffd8661c), Colour (0xff8e3a0c) };
     }
 }
@@ -441,62 +452,62 @@ void PowerSwitch::paintButton (juce::Graphics& g, bool, bool)
 }
 
 // =============================================================================================
-juce::Rectangle<float> FinishSelector::pillBounds (int i) const
+// FINISH label, four metal swatches, then the name of the current finish.
+juce::Rectangle<float> FinishSelector::pillBounds (int slot) const
 {
-    constexpr float labelW = 86.0f, pillW = 156.0f, gap = 10.0f;
-    return { labelW + (float) i * (pillW + gap), 4.0f, pillW, 28.0f };
+    constexpr float labelW = 84.0f, sw = 46.0f, sh = 24.0f, gap = 10.0f;
+    return { labelW + (float) slot * (sw + gap), 6.0f, sw, sh };
 }
 
 void FinishSelector::paint (juce::Graphics& g)
 {
     engravedText (g, "FINISH", Fonts::label (15.0f).withExtraKerningFactor (0.12f),
-                  { 0.0f, 0.0f, 84.0f, 36.0f }, juce::Justification::centredLeft, selected);
+                  { 0.0f, 0.0f, 82.0f, 36.0f }, juce::Justification::centredLeft, selected);
 
-    const auto& names = FrazzlerAudioProcessor::finishNames();
-    for (int i = 0; i < names.size(); ++i)
+    for (int slot = 0; slot < FrazzlerAudioProcessor::NumFinishes; ++slot)
     {
-        const auto r = pillBounds (i);
-        const bool on = i == selected;
-        juce::Path p; p.addRoundedRectangle (r, 6.0f);
-        juce::DropShadow (juce::Colours::black.withAlpha (0.45f), 6, { 0, 3 }).drawForPath (g, p);
+        const int f = finishOrder[slot];
+        const auto r = pillBounds (slot);
+        const bool on = f == selected;
+        juce::Path p; p.addRoundedRectangle (r, 5.0f);
+        juce::DropShadow (juce::Colours::black.withAlpha (0.5f), 5, { 0, 2 }).drawForPath (g, p);
 
-        auto [top, bottom] = swatchFor (i);
+        if (on)
+            glowRect (g, r.expanded (2.0f), 6.0f, Colour (0xffffa020), 4.0f, 0.9f);
+
+        auto [top, bottom] = swatchFor (f);
         g.setGradientFill (juce::ColourGradient (top, 0.0f, r.getY(), bottom, 0.0f, r.getBottom(), false));
         g.fillPath (p);
-        // brushed streaks
-        juce::Random rng (i + 7);
-        for (int k = 0; k < 26; ++k)
+        juce::Random rng (f + 7);                       // brushed streaks
+        for (int k = 0; k < 14; ++k)
         {
-            g.setColour (rng.nextBool() ? Colour (0x12ffffff) : Colour (0x10000000));
-            g.fillRect (r.getX() + 4.0f + rng.nextFloat() * (r.getWidth() - 30.0f),
-                        r.getY() + 3.0f + rng.nextFloat() * (r.getHeight() - 6.0f), 8.0f + rng.nextFloat() * 20.0f, 1.0f);
+            g.setColour (rng.nextBool() ? Colour (0x14ffffff) : Colour (0x12000000));
+            g.fillRect (r.getX() + 3.0f + rng.nextFloat() * (r.getWidth() - 16.0f),
+                        r.getY() + 3.0f + rng.nextFloat() * (r.getHeight() - 6.0f), 5.0f + rng.nextFloat() * 10.0f, 1.0f);
         }
-        g.setColour (Colour (0x55ffffff));
-        g.drawLine (r.getX() + 5.0f, r.getY() + 1.0f, r.getRight() - 5.0f, r.getY() + 1.0f, 1.0f);
+        g.setColour (Colour (0x66ffffff));
+        g.drawLine (r.getX() + 4.0f, r.getY() + 1.0f, r.getRight() - 4.0f, r.getY() + 1.0f, 1.0f);
 
         if (on)
         {
-            glowRect (g, r, 6.0f, Colour (0xffffa020), 4.0f, 0.9f);
             g.setColour (Colour (0xffffb21e));
-            g.drawRoundedRectangle (r.reduced (0.5f), 6.0f, 2.0f);
+            g.drawRoundedRectangle (r.expanded (2.0f), 6.5f, 2.0f);
         }
-        else
-        {
-            g.setColour (Colour (0xcc0a0705));
-            g.drawRoundedRectangle (r.reduced (0.5f), 6.0f, 1.2f);
-        }
-
-        g.setFont (Fonts::label (13.5f).withExtraKerningFactor (0.04f));
-        g.setColour (i == FrazzlerAudioProcessor::GunmetalBlue ? Colour (0xffe8edf3) : Colour (0xff1a0f08));
-        g.drawText (names[i].toUpperCase(), r.translated (0.0f, 0.5f), juce::Justification::centred, false);
+        g.setColour (Colour (0xdd0a0705));
+        g.drawRoundedRectangle (r.reduced (0.5f), 5.0f, 1.0f);
     }
+
+    const float nameX = pillBounds (FrazzlerAudioProcessor::NumFinishes - 1).getRight() + 14.0f;
+    engravedText (g, FrazzlerAudioProcessor::finishNames()[selected].toUpperCase(),
+                  Fonts::label (14.0f).withExtraKerningFactor (0.10f),
+                  { nameX, 0.0f, (float) getWidth() - nameX, 36.0f }, juce::Justification::centredLeft, selected);
 }
 
 void FinishSelector::mouseUp (const juce::MouseEvent& e)
 {
-    for (int i = 0; i < FrazzlerAudioProcessor::NumFinishes; ++i)
-        if (pillBounds (i).contains (e.position) && onSelect != nullptr)
-            onSelect (i);
+    for (int slot = 0; slot < FrazzlerAudioProcessor::NumFinishes; ++slot)
+        if (pillBounds (slot).expanded (3.0f).contains (e.position) && onSelect != nullptr)
+            onSelect (finishOrder[slot]);
 }
 
 // =============================================================================================
@@ -716,8 +727,8 @@ void Faceplate::showFinishMenu()
     juce::PopupMenu m;
     m.addSectionHeader ("Faceplate finish");
     const auto& names = FrazzlerAudioProcessor::finishNames();
-    for (int i = 0; i < names.size(); ++i)
-        m.addItem (i + 1, names[i], true, i == finish);
+    for (int f : finishOrder)
+        m.addItem (f + 1, names[f], true, f == finish);
 
     juce::Component::SafePointer<Faceplate> safe (this);
     m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (this).withMousePosition(),
