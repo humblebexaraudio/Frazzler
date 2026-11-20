@@ -30,7 +30,7 @@ const R meterWell { 82, 801, 1520, 70 };      // inner black well (the copper be
 constexpr float segX0 = 100, segPitch = 62.27f, segW = 56, segY = 812, segH = 19;
 
 const juce::Point<float> lamp { 1450, 66 };
-const R finishSelector { 76, 886, 590, 36 };   // bottom left, between the screws
+const R finishSelector { 76, 886, 760, 36 };   // bottom left, between the screws
 const R brand { 1100, 886, 512, 36 };          // bottom right
 const R powerSwitch { 1538, 18, 80, 96 };
 }
@@ -126,6 +126,7 @@ static std::pair<Colour, Colour> swatchFor (int finish)
     {
         case FrazzlerAudioProcessor::GunmetalBlue: return { Colour (0xff5d7290), Colour (0xff2a3546) };
         case FrazzlerAudioProcessor::Silver:       return { Colour (0xffeceef2), Colour (0xffa4a8ae) };
+        case FrazzlerAudioProcessor::Vintage:      return { Colour (0xffdcc08a), Colour (0xff8c6c38) };
         default:                                   return { Colour (0xffd8661c), Colour (0xff8e3a0c) };
     }
 }
@@ -141,6 +142,9 @@ KnobLookAndFeel::Metal KnobLookAndFeel::metalFor (int finish)
         case FrazzlerAudioProcessor::Silver:       // brushed aluminium
             return { Colour (0xffececee), Colour (0xff9a9ca2), Colour (0xff34363a), Colour (0xfff2f2f4),
                      Colour (0xff55575c), Colour (0xff3a3c40), Colour (0xff101113), Colour (0xffffffff) };
+        case FrazzlerAudioProcessor::Vintage:      // dark polished brass
+            return { Colour (0xffe2c27e), Colour (0xff8a6630), Colour (0xff2a1c0a), Colour (0xffeacb88),
+                     Colour (0xff5a4018), Colour (0xff3a2a14), Colour (0xff120c04), Colour (0xfff6e2b0) };
         case FrazzlerAudioProcessor::BurntOrange:
         default:                                   // polished bronze
             return { Colour (0xffc19168), Colour (0xff7a5539), Colour (0xff2b1d14), Colour (0xffd2a070),
@@ -689,6 +693,7 @@ void Faceplate::setFinish (int f)
     {
         case FrazzlerAudioProcessor::GunmetalBlue: background = juce::ImageCache::getFromMemory (BinaryData::gunmetal_jpg, BinaryData::gunmetal_jpgSize); break;
         case FrazzlerAudioProcessor::Silver:    background = juce::ImageCache::getFromMemory (BinaryData::silver_jpg, BinaryData::silver_jpgSize); break;
+        case FrazzlerAudioProcessor::Vintage:   background = juce::ImageCache::getFromMemory (BinaryData::vintage_jpg, BinaryData::vintage_jpgSize); break;
         default:                                background = juce::ImageCache::getFromMemory (BinaryData::orange_jpg, BinaryData::orange_jpgSize); break;
     }
     knobLnf.metal = KnobLookAndFeel::metalFor (f);

@@ -1,4 +1,4 @@
-# Builds the three clean brushed-metal faceplates (Burnt Orange, Gunmetal Blue, Silver) from the master artwork.
+# Builds the three clean brushed-metal faceplates (Burnt Orange, Gunmetal Blue, Silver, Vintage) from the master artwork.
 # Only the lettering, pointers, divider line and screws are taken from the artwork; the metal is generated fresh.
 #   python3 tools/make_finishes.py Resources/source/panel.png Resources
 # (needs: pip install opencv-python numpy)
@@ -87,7 +87,8 @@ def finish(name, base_rgb, ink_rgb, highlight, brush_amt=0.035, light_amt=0.22, 
 finish("orange", (182, 76, 18),   (20, 10, 4),   0.35, seed=3)   # burnt orange
 finish("gunmetal", (54, 70, 90), (222, 228, 236), 0.55, brush_amt=0.05, seed=5)   # gunmetal blue, light lettering
 finish("silver", (196, 199, 204), (16, 16, 18),  0.45, seed=7)   # brushed aluminium
+finish("vintage", (184, 148, 90), (28, 18, 8), 0.40, seed=9)   # vintage brushed brass
 
 if len(sys.argv) > 3:
-    ims = [cv2.resize(cv2.imread(f"{out_dir}/{n}.jpg"), (844, 466), interpolation=cv2.INTER_AREA) for n in ("orange","gunmetal","silver")]
-    cv2.imwrite(sys.argv[3], np.vstack([np.hstack(ims[:2]), np.hstack([ims[2], np.zeros_like(ims[2])])]))
+    ims = [cv2.resize(cv2.imread(f"{out_dir}/{n}.jpg"), (844, 466), interpolation=cv2.INTER_AREA) for n in ("orange","gunmetal","silver","vintage")]
+    cv2.imwrite(sys.argv[3], np.vstack([np.hstack(ims[:2]), np.hstack(ims[2:])]))

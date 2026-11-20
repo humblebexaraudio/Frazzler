@@ -19,7 +19,7 @@ const juce::StringArray& FrazzlerAudioProcessor::ratioNames()
 
 const juce::StringArray& FrazzlerAudioProcessor::finishNames()
 {
-    static const juce::StringArray names { "Burnt Orange", "Gunmetal Blue", "Silver" };
+    static const juce::StringArray names { "Burnt Orange", "Gunmetal Blue", "Silver", "Vintage" };
     return names;
 }
 

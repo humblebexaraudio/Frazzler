@@ -28,13 +28,14 @@ The window is the Frazzler faceplate: a clean brushed-metal plate with the lette
 Turning the power off dims everything and drops the toggle.
 
 ### Faceplate finishes
-Choose a finish with the **FINISH** buttons at the **bottom left of the faceplate**. Right-clicking the faceplate or clicking the FRAZZLER logo gives the same choices. All three are clean brushed metal with no aging or wear, and "HUMBLE BEXAR AUDIO" is engraved at the bottom right:
+Choose a finish with the **FINISH** buttons at the **bottom left of the faceplate**. Right-clicking the faceplate or clicking the FRAZZLER logo gives the same choices. All four are clean brushed metal with no aging or wear, and "HUMBLE BEXAR AUDIO" is engraved at the bottom right:
 
 | Finish | Look | Knob caps |
 |---|---|---|
 | **Burnt Orange** (default) | Brushed burnt-orange metal, black lettering | Bronze |
 | **Gunmetal Blue** | Dark blued steel, light lettering | Blued steel |
 | **Silver** | Brushed aluminium, black lettering | Aluminium |
+| **Vintage** | Brushed brass, dark lettering | Polished brass |
 
 The finish only changes the look. It's saved with your session, and the last finish you pick becomes the default for new instances. That default is stored in `~/Library/Application Support/Humble Bexar Audio/Frazzler.settings`.
 
@@ -64,7 +65,7 @@ The build copies the plug-in here automatically:
 - `~/Library/Audio/Plug-Ins/VST3/Frazzler.vst3` (Ableton, Cubase, Reaper, Studio One, FL Studio, Bitwig…)
 - The standalone app is in `build/Frazzler_artefacts/Release/Standalone/`
 
-The binary is universal (Apple Silicon and Intel) and needs macOS 11 or later.
+The binary is universal (Apple Silicon and Intel) and runs on **macOS 10.13 (High Sierra) or later**. That's the oldest version current Xcode can build for. To reach macOS 10.11 or 10.12, build on an Intel Mac with Xcode 13 or earlier and add `-DCMAKE_OSX_DEPLOYMENT_TARGET=10.11` to the first cmake command.
 
 **Windows:** the same CMake project builds a VST3 with Visual Studio 2022 (`cmake -B build` then `cmake --build build --config Release`). AU is skipped automatically. To pick formats yourself, pass `-DFRAZZLER_FORMATS="VST3;Standalone"`.
 
@@ -141,7 +142,7 @@ Sound tuning lives in `Source/FrazzlerDSP.h`:
 | `Source/FrazzlerDSP.h` | Compressor core: gain computer, ballistics, detector filters, saturation, mix (no JUCE dependency) |
 | `Source/PluginProcessor.*` | Parameters, 2× oversampling, latency reporting, state save/restore |
 | `Source/PluginEditor.*` | The panel: artwork background, live knobs, readouts, buttons, LEDs, power switch, meter |
-| `Resources/*.jpg` | The three faceplate finishes built into the plug-in |
+| `Resources/*.jpg` | The four faceplate finishes built into the plug-in |
 | `Resources/source/panel.png` | Master faceplate artwork |
 | `tools/make_finishes.py` | Builds the finishes from the master artwork |
 | `tests/core_test.cpp` | DSP tests |

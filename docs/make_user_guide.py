@@ -112,7 +112,7 @@ s += [P("Welcome", h1),
         "This guide covers installing it, every control on the panel, some starting settings and what to do "
         "if something doesn't work."),
       P("What's in the box", h3)]
-s += B(["<b>macOS:</b> Audio Unit (AU) and VST3, for Apple Silicon and Intel Macs running macOS 11 or later.",
+s += B(["<b>macOS:</b> Audio Unit (AU) and VST3, for Apple Silicon and Intel Macs running macOS 10.13 (High Sierra) or later.",
         "<b>Windows:</b> 64-bit VST3 for Windows 10 or 11.",
         "<b>iPhone and iPad:</b> AUv3, for iOS / iPadOS 15 or later, plus a stand-alone Frazzler app.",
         "<b>Mono and stereo:</b> works on mono and stereo tracks and buses."])
@@ -217,11 +217,12 @@ s += [Spacer(1, 10), P("4. Faceplate finishes and the window", h1),
       P("Choose a finish with the <b>FINISH</b> buttons at the bottom left of the faceplate. You can also right-click "
         "anywhere on the faceplate, or click the FRAZZLER logo, for the same choices."),
       picture("bottom.jpg", FW, "The FINISH selector (bottom left) and the Humble Bexar Audio engraving"),
-      picture("finishes.jpg", FW * 0.92, "Burnt Orange, Gunmetal Blue and Silver"),
+      picture("finishes.jpg", FW * 0.92, "Burnt Orange, Gunmetal Blue, Silver and Vintage"),
       table([["Finish", "Look"],
              ["Burnt Orange", "Brushed burnt-orange metal, black lettering, bronze knob caps. This is the default."],
              ["Gunmetal Blue", "Dark blued steel, light lettering, blued-steel knob caps."],
-             ["Silver", "Brushed aluminium, black lettering, aluminium knob caps."]],
+             ["Silver", "Brushed aluminium, black lettering, aluminium knob caps."],
+             ["Vintage", "Brushed brass with dark lettering and polished brass knob caps, for a classic studio look."]],
             [1.2 * inch, FW - 1.2 * inch]),
       Spacer(1, 6)]
 s += B(["The finish only changes the look. It never changes the sound.",
@@ -276,7 +277,7 @@ s += [P("/Library/Audio/Plug-Ins/Components/Frazzler.component<br/>/Library/Audi
 # --- 9. Specs -----------------------------------------------------------------------------------
 s += [PageBreak(), P("8. Specifications", h1),
       table([["", ""],
-             ["Formats", "macOS: AU, VST3, stand-alone app (universal: Apple Silicon and Intel, macOS 11+)<br/>"
+             ["Formats", "macOS: AU, VST3, stand-alone app (universal: Apple Silicon and Intel, macOS 10.13+)<br/>"
                          "Windows: VST3, 64-bit (Windows 10/11)<br/>iOS / iPadOS: AUv3 and app (iOS 15+)"],
              ["Channels", "Mono or stereo, in = out"],
              ["Threshold", "Fixed at \u221218 dBFS (set the amount with INPUT)"],
@@ -287,7 +288,7 @@ s += [PageBreak(), P("8. Specifications", h1),
              ["Processing", "2\u00d7 oversampling for alias-free distortion. Latency is a few samples and is reported to your DAW automatically."],
              ["Sample rates", "Any rate your DAW or device runs at"],
              ["Bypass", "Click-free power switch, latency-matched"],
-             ["Faceplate", "Burnt Orange, Gunmetal Blue or Silver. Resizable from 50 % to 100 %."]],
+             ["Faceplate", "Burnt Orange, Gunmetal Blue, Silver or Vintage. Resizable from 50 % to 100 %."]],
             [1.35 * inch, FW - 1.35 * inch], header=False),
       Spacer(1, 18),
       P("Credits", h3),
