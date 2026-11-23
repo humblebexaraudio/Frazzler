@@ -29,20 +29,24 @@ The window is the Frazzler faceplate: a clean brushed-metal plate with the lette
 Turning the power off dims everything and drops the toggle.
 
 ### Faceplate finishes
-Choose a finish with the four **FINISH** swatches at the **bottom left of the faceplate**, laid out as on SoftSpoken: the selected swatch has an amber outline and its name is shown beside the swatches. Right-clicking the faceplate or clicking the FRAZZLER logo gives the same choices. All four are clean brushed metal with no wear or patina, and "HUMBLE BEXAR AUDIO" is engraved at the bottom right (the top right holds the power switch):
+Choose a finish with the eight small round **FINISH** swatches at the **bottom left of the faceplate**. The selected swatch has an amber ring and its name is shown beside the swatches. Right-clicking the faceplate or clicking the FRAZZLER logo gives the same choices. Six finishes are clean brushed metal; the two Polished Enamel finishes are smooth gloss. "HUMBLE BEXAR AUDIO" is engraved at the bottom right of every finish (the top right holds the power switch):
 
-| Finish | Look | Lettering | Knob caps |
+| Finish | Surface | Lettering | Knob caps |
 |---|---|---|---|
 | **Silver** (default) | Brushed aluminium | Black | Aluminium |
 | **Gunmetal Blue** | Dark blued steel | White | Blued steel |
 | **Burnt Orange** | Brushed burnt-orange metal | White | Bronze |
 | **Vintage** | Champagne brass with darker edges | Dark brown | Brass |
+| **Glacier Blue** | Pale icy-blue brushed aluminium | Navy | Satin aluminium |
+| **Pecan** | Warm brown brushed metal | Cream | Dark bronze |
+| **Polished Enamel Cream** | Smooth glossy cream enamel | Dark brown | Chrome |
+| **Polished Enamel Black** | Smooth glossy black enamel | Cream | Chrome |
 
 The finish only changes the look. It's saved with your session, and the last finish you pick becomes the default for new instances. That default is stored in `~/Library/Application Support/Humble Bexar Audio/Frazzler.settings`.
 
 - **Knobs:** drag up or down. Double-click resets to the default.
 - **Resizing:** drag the corner. The panel scales from half size up to full size (1688 × 932) and keeps its proportions.
-- **Changing the artwork:** the master artwork is `Resources/source/panel.png`. The finishes take only its lettering, pointers, divider line and screws, and generate the metal fresh. After editing it, regenerate them with `python3 tools/make_finishes.py Resources/source/panel.png Resources` (needs `pip install opencv-python numpy`). The colours are at the bottom of that script. Keep the same size and layout, because the control positions are listed in `PluginEditor.cpp` (namespace `geo`).
+- **Changing the artwork:** the master artwork is `Resources/source/panel.png`. The finishes take only its lettering, pointers, divider line and screws, and generate the metal fresh. After editing it, regenerate them with `python3 tools/make_finishes.py Resources/source/panel.png Resources` (needs `pip install opencv-python numpy`). The colours (and which finishes are enamel) are at the bottom of that script. Keep the same size and layout, because the control positions are listed in `PluginEditor.cpp` (namespace `geo`).
 - **Fonts:** the knob numbers use **Oswald** (SIL Open Font License), which the first build downloads and embeds. If that download fails, they use Avenir Next Condensed from macOS. Buttons and readouts use the system's Arial Bold.
 
 ## User guide
@@ -144,7 +148,7 @@ Sound tuning lives in `Source/FrazzlerDSP.h`:
 | `Source/FrazzlerDSP.h` | Compressor core: gain computer, ballistics, detector filters, saturation, mix (no JUCE dependency) |
 | `Source/PluginProcessor.*` | Parameters, 2× oversampling, latency reporting, state save/restore |
 | `Source/PluginEditor.*` | The panel: artwork background, live knobs, readouts, buttons, LEDs, power switch, meter |
-| `Resources/*.jpg` | The four faceplate finishes built into the plug-in |
+| `Resources/*.jpg` | The eight faceplate finishes built into the plug-in |
 | `Resources/source/panel.png` | Master faceplate artwork |
 | `tools/make_finishes.py` | Builds the finishes from the master artwork |
 | `tests/core_test.cpp` | DSP tests |

@@ -90,7 +90,7 @@ public:
     void paintButton (juce::Graphics&, bool highlighted, bool down) override;
 };
 
-// Bottom-left faceplate selector: FINISH label and four metal swatches (laid out as on SoftSpoken).
+// Bottom-left faceplate selector: FINISH label and eight small round swatches.
 class FinishSelector : public juce::Component
 {
 public:

@@ -100,7 +100,11 @@ if(NOT FRAZZLER_TESTS_ONLY)
         ${CMAKE_CURRENT_SOURCE_DIR}/Resources/orange.jpg
         ${CMAKE_CURRENT_SOURCE_DIR}/Resources/gunmetal.jpg
         ${CMAKE_CURRENT_SOURCE_DIR}/Resources/silver.jpg
-        ${CMAKE_CURRENT_SOURCE_DIR}/Resources/vintage.jpg)
+        ${CMAKE_CURRENT_SOURCE_DIR}/Resources/vintage.jpg
+        ${CMAKE_CURRENT_SOURCE_DIR}/Resources/glacier.jpg
+        ${CMAKE_CURRENT_SOURCE_DIR}/Resources/pecan.jpg
+        ${CMAKE_CURRENT_SOURCE_DIR}/Resources/cream.jpg
+        ${CMAKE_CURRENT_SOURCE_DIR}/Resources/black.jpg)
     if(EXISTS ${FRAZZLER_FONT_DIR}/Oswald.ttf AND EXISTS ${FRAZZLER_FONT_DIR}/OswaldBold.ttf)
         list(APPEND FRAZZLER_ASSETS
             ${FRAZZLER_FONT_DIR}/Oswald.ttf

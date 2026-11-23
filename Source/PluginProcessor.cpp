@@ -25,7 +25,7 @@ const juce::StringArray& FrazzlerAudioProcessor::gateNames()
 
 const juce::StringArray& FrazzlerAudioProcessor::finishNames()
 {
-    static const juce::StringArray names { "Burnt Orange", "Gunmetal Blue", "Silver", "Vintage" };
+    static const juce::StringArray names { "Burnt Orange", "Gunmetal Blue", "Silver", "Vintage", "Glacier Blue", "Pecan", "Polished Enamel Cream", "Polished Enamel Black" };
     return names;
 }
 

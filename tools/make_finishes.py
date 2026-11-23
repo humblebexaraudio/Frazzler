@@ -1,4 +1,5 @@
-# Builds the three clean brushed-metal faceplates (Silver, Gunmetal Blue, Burnt Orange, Vintage) from the master artwork.
+# Builds the three clean brushed-metal faceplates (Silver, Gunmetal Blue, Burnt Orange, Vintage, Glacier Blue,
+# Pecan, Polished Enamel Cream, Polished Enamel Black) from the master artwork.
 # Only the lettering, pointers, divider line and screws are taken from the artwork; the metal is generated fresh.
 #   python3 tools/make_finishes.py Resources/source/panel.png Resources
 # (needs: pip install opencv-python numpy)
@@ -57,6 +58,24 @@ def plate(base_rgb, brush_amt, light_amt, seed):
     img = base[None,None,:] * lum[...,None]
     return np.clip(img, 0, 1)
 
+def plate_enamel(base_rgb, seed):
+    # Smooth, glossy painted plate: no brushing, a soft sheen and a broad window reflection.
+    base = np.array(base_rgb[::-1], np.float32) / 255
+    r = np.random.default_rng(seed)
+    peel = cv2.GaussianBlur(r.standard_normal((H, W)).astype(np.float32), (0,0), 3.0)
+    peel = 0.006 * peel / (peel.std() + 1e-6)                                   # faint orange-peel texture
+    light = 1.0 + 0.10 * (0.5 - (0.55*xx/W + 0.45*yy/H))                        # soft overall falloff
+    img = base[None,None,:] * (light + peel)[...,None]
+    # gloss: a wide diagonal reflection band plus a soft highlight along the top
+    u = (xx / W) * 0.8 + (yy / H) * 0.55
+    band = np.exp(-((u - 0.42) / 0.10)**2) * 0.9 + np.exp(-((u - 0.62) / 0.035)**2) * 0.35
+    top = np.exp(-(yy / (0.18*H))**2) * 0.5
+    gloss = np.clip((band + top) * (0.55 + 0.45 * (1 - yy / H)), 0, 1.2)
+    lum = float(base.mean())
+    strength = 0.16 if lum < 0.3 else 0.10                                      # reflections show more on black
+    img = img + (strength * gloss)[...,None] * (1.0 - img * (0.3 if lum > 0.5 else 0.0))
+    return np.clip(img, 0, 1)
+
 def bevel_and_corners(img):
     # rounded plate edge with a thin highlight on top/left and shade on bottom/right
     r = 14.0
@@ -69,8 +88,8 @@ def bevel_and_corners(img):
     bg = np.array([0x14, 0x17, 0x1b], np.float32) / 255
     return img * inside[...,None] + bg * (1 - inside[...,None])
 
-def finish(name, base_rgb, ink_rgb, highlight, brush_amt=0.035, light_amt=0.22, seed=1, worn=0.0):
-    img = plate(base_rgb, brush_amt, light_amt, seed)
+def finish(name, base_rgb, ink_rgb, highlight, brush_amt=0.035, light_amt=0.22, seed=1, worn=0.0, enamel=False):
+    img = plate_enamel(base_rgb, seed) if enamel else plate(base_rgb, brush_amt, light_amt, seed)
     if worn > 0:
         # darker, handled edges (a soft falloff over the outer ~90 px), no patina
         edge = np.minimum(np.minimum(xx, W-1-xx), np.minimum(yy, H-1-yy))
@@ -92,7 +111,12 @@ finish("silver",   (196, 199, 204), (16, 16, 18),    0.45, seed=7)              
 finish("gunmetal", (54, 70, 90),    (222, 228, 236), 0.55, brush_amt=0.05, seed=5)   # dark blued steel, white lettering
 finish("orange",   (182, 76, 18),   (240, 236, 228), 0.55, seed=3)                    # burnt orange, white lettering
 finish("vintage",  (200, 180, 136), (54, 34, 16),    0.40, seed=9, worn=0.32)         # champagne brass, dark brown lettering, darker edges
+finish("glacier",  (168, 200, 222), (14, 30, 46),    0.45, seed=11)                   # pale icy blue aluminium, dark navy lettering
+finish("pecan",    (112, 70, 42),   (240, 228, 210), 0.55, brush_amt=0.045, seed=13)  # warm brown anodised metal, cream lettering
+finish("cream",    (236, 226, 202), (40, 28, 18),    0.0, seed=15, enamel=True)       # polished cream enamel, dark brown lettering
+finish("black",    (20, 20, 22),    (236, 230, 216), 0.0, seed=17, enamel=True)       # polished black enamel, cream lettering
 
 if len(sys.argv) > 3:
-    ims = [cv2.resize(cv2.imread(f"{out_dir}/{n}.jpg"), (844, 466), interpolation=cv2.INTER_AREA) for n in ("silver","gunmetal","orange","vintage")]
-    cv2.imwrite(sys.argv[3], np.vstack([np.hstack(ims[:2]), np.hstack(ims[2:])]))
+    names = ("silver","gunmetal","orange","vintage","glacier","pecan","cream","black")
+    ims = [cv2.resize(cv2.imread(f"{out_dir}/{n}.jpg"), (844, 466), interpolation=cv2.INTER_AREA) for n in names]
+    cv2.imwrite(sys.argv[3], np.vstack([np.hstack(ims[i:i+2]) for i in range(0, 8, 2)]))

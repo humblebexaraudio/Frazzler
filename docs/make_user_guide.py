@@ -229,17 +229,22 @@ s += B(["<b>Power switch (top right):</b> flick it down to bypass Frazzler. The 
 
 # --- 5. Finishes & window -------------------------------------------------------------------------
 s += [Spacer(1, 10), P("4. Faceplate finishes and the window", h1),
-      P("Choose a finish by clicking one of the four <b>FINISH</b> swatches at the bottom left of the faceplate. The selected "
-        "swatch has an amber outline, and the finish\u2019s name is shown next to the swatches. You can also right-click "
+      P("Choose a finish by clicking one of the eight small round <b>FINISH</b> swatches at the bottom left of the faceplate. "
+        "The selected swatch has an amber ring, and the finish\u2019s name is shown next to the swatches. You can also right-click "
         "anywhere on the faceplate, or click the FRAZZLER logo, for the same choices."),
       picture("bottom.jpg", FW, "The FINISH swatches (bottom left), the GATE buttons (middle) and the Humble Bexar Audio engraving"),
-      picture("finishes.jpg", FW * 0.92, "Silver, Gunmetal Blue, Burnt Orange and Vintage"),
+      P("Six finishes are brushed metal. The two Polished Enamel finishes are smooth, glossy painted plates instead.", body),
       table([["Finish", "Look"],
              ["Silver", "Brushed aluminium, black lettering, aluminium knob caps. This is the default."],
              ["Gunmetal Blue", "Dark blued steel, white lettering, blued-steel knob caps."],
              ["Burnt Orange", "Brushed burnt-orange metal, white lettering, bronze knob caps."],
-             ["Vintage", "Champagne brass with darker edges, dark brown lettering and brass knob caps."]],
-            [1.2 * inch, FW - 1.2 * inch]),
+             ["Vintage", "Champagne brass with darker edges, dark brown lettering and brass knob caps."],
+             ["Glacier Blue", "Pale icy-blue brushed aluminium, navy lettering, satin aluminium knob caps."],
+             ["Pecan", "Warm brown brushed metal, cream lettering, dark bronze knob caps."],
+             ["Polished Enamel Cream", "Smooth glossy cream enamel, dark brown lettering, chrome knob caps."],
+             ["Polished Enamel Black", "Smooth glossy black enamel, cream lettering, chrome knob caps."]],
+            [1.6 * inch, FW - 1.6 * inch]),
+      picture("finishes.jpg", FW * 0.80, "All eight finishes, in the order of the swatches: left to right, top to bottom"),
       Spacer(1, 6)]
 s += B(["The finish only changes the look. It never changes the sound.",
         "It's saved with your session, and the last one you choose becomes the default for new instances.",
@@ -306,7 +311,7 @@ s += [PageBreak(), P("8. Specifications", h1),
              ["Sample rates", "Any rate your DAW or device runs at"],
              ["Noise gate", "Off, Low (\u221264 dBFS), Med (\u221256 dBFS), High (\u221248 dBFS). 1:3 downward expansion, up to 40 dB, 50 ms hold."],
              ["Bypass", "Click-free power switch, latency-matched"],
-             ["Faceplate", "Silver, Gunmetal Blue, Burnt Orange or Vintage. Resizable from 50 % to 100 %."]],
+             ["Faceplate", "Eight finishes: Silver, Gunmetal Blue, Burnt Orange, Vintage, Glacier Blue, Pecan, Polished Enamel Cream and Polished Enamel Black. Resizable from 50 % to 100 %."]],
             [1.35 * inch, FW - 1.35 * inch], header=False),
       Spacer(1, 18),
       P("Credits", h3),

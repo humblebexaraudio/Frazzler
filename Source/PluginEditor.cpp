@@ -30,9 +30,9 @@ const R meterWell { 82, 801, 1520, 70 };      // inner black well (the copper be
 constexpr float segX0 = 100, segPitch = 62.27f, segW = 56, segY = 812, segH = 19;
 
 const juce::Point<float> lamp { 1450, 66 };
-const R finishSelector { 76, 886, 560, 36 };   // bottom left, between the screws
+const R finishSelector { 76, 886, 640, 36 };   // bottom left, between the screws
 const R brand { 1100, 886, 512, 36 };          // bottom right
-const R gate { 664, 886, 400, 36 };            // bottom middle: LED, GATE label, Off/Low/Med/High
+const R gate { 744, 886, 400, 36 };            // bottom middle: LED, GATE label, Off/Low/Med/High
 const R powerSwitch { 1538, 18, 80, 96 };
 }
 
@@ -107,19 +107,32 @@ static void glowText (juce::Graphics& g, const juce::String& text, R r, Colour c
 
 // =============================================================================================
 // Lettering on each finish: dark ink on Burnt Orange and Silver, light ink on Gunmetal Blue.
-// Lettering on each finish (as on SoftSpoken): black on Silver, white on Gunmetal Blue and Burnt Orange,
-// dark brown on Vintage.
-static bool lightInk (int finish)  { return finish == FrazzlerAudioProcessor::GunmetalBlue || finish == FrazzlerAudioProcessor::BurntOrange; }
+// Lettering on each finish: light on the dark plates (Gunmetal Blue, Burnt Orange, Pecan, Enamel Black),
+// dark on the light ones (black on Silver, navy on Glacier Blue, brown on Vintage and Enamel Cream).
+static bool lightInk (int finish)
+{
+    return finish == FrazzlerAudioProcessor::GunmetalBlue || finish == FrazzlerAudioProcessor::BurntOrange
+        || finish == FrazzlerAudioProcessor::Pecan || finish == FrazzlerAudioProcessor::EnamelBlack;
+}
 static Colour inkFor (int finish)
 {
     if (lightInk (finish)) return Colour (0xffeeeae4);
-    return finish == FrazzlerAudioProcessor::Vintage ? Colour (0xff36220f) : Colour (0xff141416);
+    switch (finish)
+    {
+        case FrazzlerAudioProcessor::Vintage:     return Colour (0xff36220f);
+        case FrazzlerAudioProcessor::EnamelCream: return Colour (0xff281c12);
+        case FrazzlerAudioProcessor::GlacierBlue: return Colour (0xff0e1e2e);
+        default:                                  return Colour (0xff141416);
+    }
 }
+static bool isEnamel (int finish) { return finish == FrazzlerAudioProcessor::EnamelCream || finish == FrazzlerAudioProcessor::EnamelBlack; }
 static Colour edgeFor (int finish) { return lightInk (finish) ? Colour (0x99000000) : Colour (0x59ffffff); }
 
 // Finishes in the order they're offered (as on SoftSpoken). Stored values stay the same.
 static const int finishOrder[] = { FrazzlerAudioProcessor::Silver, FrazzlerAudioProcessor::GunmetalBlue,
-                                   FrazzlerAudioProcessor::BurntOrange, FrazzlerAudioProcessor::Vintage };
+                                   FrazzlerAudioProcessor::BurntOrange, FrazzlerAudioProcessor::Vintage,
+                                   FrazzlerAudioProcessor::GlacierBlue, FrazzlerAudioProcessor::Pecan,
+                                   FrazzlerAudioProcessor::EnamelCream, FrazzlerAudioProcessor::EnamelBlack };
 
 static void engravedText (juce::Graphics& g, const juce::String& text, const juce::Font& f, R r,
                           juce::Justification j, int finish)
@@ -139,6 +152,10 @@ static std::pair<Colour, Colour> swatchFor (int finish)
         case FrazzlerAudioProcessor::GunmetalBlue: return { Colour (0xff5d7290), Colour (0xff2a3546) };
         case FrazzlerAudioProcessor::Silver:       return { Colour (0xffeceef2), Colour (0xffa4a8ae) };
         case FrazzlerAudioProcessor::Vintage:      return { Colour (0xffe6d4aa), Colour (0xff9c8658) };
+        case FrazzlerAudioProcessor::GlacierBlue:  return { Colour (0xffcfe4f2), Colour (0xff86a8c0) };
+        case FrazzlerAudioProcessor::Pecan:        return { Colour (0xff8e5a36), Colour (0xff4e2e18) };
+        case FrazzlerAudioProcessor::EnamelCream:  return { Colour (0xfff6eedc), Colour (0xffd8c8a6) };
+        case FrazzlerAudioProcessor::EnamelBlack:  return { Colour (0xff3a3a3e), Colour (0xff0a0a0c) };
         default:                                   return { Colour (0xffd8661c), Colour (0xff8e3a0c) };
     }
 }
@@ -157,6 +174,16 @@ KnobLookAndFeel::Metal KnobLookAndFeel::metalFor (int finish)
         case FrazzlerAudioProcessor::Vintage:      // dark polished brass
             return { Colour (0xffe2c27e), Colour (0xff8a6630), Colour (0xff2a1c0a), Colour (0xffeacb88),
                      Colour (0xff5a4018), Colour (0xff3a2a14), Colour (0xff120c04), Colour (0xfff6e2b0) };
+        case FrazzlerAudioProcessor::GlacierBlue:  // cool satin aluminium
+            return { Colour (0xffe8f0f6), Colour (0xff92a2b0), Colour (0xff2c343c), Colour (0xffeef4f8),
+                     Colour (0xff4e5a66), Colour (0xff36404a), Colour (0xff0e1014), Colour (0xffffffff) };
+        case FrazzlerAudioProcessor::Pecan:        // dark bronze
+            return { Colour (0xffb08460), Colour (0xff6a4830), Colour (0xff22160e), Colour (0xffc09468),
+                     Colour (0xff42291a), Colour (0xff342216), Colour (0xff0e0906), Colour (0xffd8b088) };
+        case FrazzlerAudioProcessor::EnamelCream:  // polished chrome
+        case FrazzlerAudioProcessor::EnamelBlack:
+            return { Colour (0xfff6f6f8), Colour (0xffa8aab0), Colour (0xff2a2c30), Colour (0xfffafafc),
+                     Colour (0xff5a5c62), Colour (0xff3c3e42), Colour (0xff0c0d0f), Colour (0xffffffff) };
         case FrazzlerAudioProcessor::BurntOrange:
         default:                                   // polished bronze
             return { Colour (0xffc19168), Colour (0xff7a5539), Colour (0xff2b1d14), Colour (0xffd2a070),
@@ -481,11 +508,11 @@ void PowerSwitch::paintButton (juce::Graphics& g, bool, bool)
 }
 
 // =============================================================================================
-// FINISH label, four metal swatches, then the name of the current finish.
+// FINISH label, eight small round swatches, then the name of the current finish.
 juce::Rectangle<float> FinishSelector::pillBounds (int slot) const
 {
-    constexpr float labelW = 84.0f, sw = 46.0f, sh = 24.0f, gap = 10.0f;
-    return { labelW + (float) slot * (sw + gap), 6.0f, sw, sh };
+    constexpr float labelW = 84.0f, d = 20.0f, pitch = 29.0f;
+    return { labelW + (float) slot * pitch, 8.0f, d, d };
 }
 
 void FinishSelector::paint (juce::Graphics& g)
@@ -497,45 +524,58 @@ void FinishSelector::paint (juce::Graphics& g)
     {
         const int f = finishOrder[slot];
         const auto r = pillBounds (slot);
+        const auto c = r.getCentre();
         const bool on = f == selected;
-        juce::Path p; p.addRoundedRectangle (r, 5.0f);
-        juce::DropShadow (juce::Colours::black.withAlpha (0.5f), 5, { 0, 2 }).drawForPath (g, p);
-
+        juce::Path p; p.addEllipse (r);
+        juce::DropShadow (juce::Colours::black.withAlpha (0.55f), 4, { 0, 2 }).drawForPath (g, p);
         if (on)
-            glowRect (g, r.expanded (2.0f), 6.0f, Colour (0xffffa020), 4.0f, 0.9f);
+            glow (g, c, r.getWidth() * 0.5f, Colour (0xffffa020), 6.0f, 1.0f);
 
         auto [top, bottom] = swatchFor (f);
-        g.setGradientFill (juce::ColourGradient (top, 0.0f, r.getY(), bottom, 0.0f, r.getBottom(), false));
+        g.setGradientFill (juce::ColourGradient (top, c.x, r.getY(), bottom, c.x, r.getBottom(), false));
         g.fillPath (p);
-        juce::Random rng (f + 7);                       // brushed streaks
-        for (int k = 0; k < 14; ++k)
+        if (isEnamel (f))
         {
-            g.setColour (rng.nextBool() ? Colour (0x14ffffff) : Colour (0x12000000));
-            g.fillRect (r.getX() + 3.0f + rng.nextFloat() * (r.getWidth() - 16.0f),
-                        r.getY() + 3.0f + rng.nextFloat() * (r.getHeight() - 6.0f), 5.0f + rng.nextFloat() * 10.0f, 1.0f);
+            // glossy: a bright curved reflection near the top
+            g.setGradientFill (radial (juce::Colours::white.withAlpha (0.65f), juce::Colours::white.withAlpha (0.0f),
+                                       c.translated (-3.0f, -4.5f), r.getWidth() * 0.42f));
+            g.fillEllipse (r.reduced (2.0f));
         }
-        g.setColour (Colour (0x66ffffff));
-        g.drawLine (r.getX() + 4.0f, r.getY() + 1.0f, r.getRight() - 4.0f, r.getY() + 1.0f, 1.0f);
+        else
+        {
+            juce::Graphics::ScopedSaveState st (g);       // brushed streaks
+            g.reduceClipRegion (p);
+            juce::Random rng (f + 7);
+            for (int k = 0; k < 7; ++k)
+            {
+                g.setColour (rng.nextBool() ? Colour (0x1affffff) : Colour (0x14000000));
+                g.fillRect (r.getX() + rng.nextFloat() * r.getWidth() * 0.5f, r.getY() + 2.0f + rng.nextFloat() * (r.getHeight() - 4.0f),
+                            4.0f + rng.nextFloat() * 10.0f, 1.0f);
+            }
+            g.setGradientFill (radial (juce::Colours::white.withAlpha (0.28f), juce::Colours::white.withAlpha (0.0f),
+                                       c.translated (-3.0f, -4.0f), r.getWidth() * 0.5f));
+            g.fillEllipse (r);
+        }
 
         if (on)
         {
             g.setColour (Colour (0xffffb21e));
-            g.drawRoundedRectangle (r.expanded (2.0f), 6.5f, 2.0f);
+            g.drawEllipse (r.expanded (2.5f), 2.0f);
         }
         g.setColour (Colour (0xdd0a0705));
-        g.drawRoundedRectangle (r.reduced (0.5f), 5.0f, 1.0f);
+        g.drawEllipse (r.reduced (0.5f), 1.0f);
     }
 
     const float nameX = pillBounds (FrazzlerAudioProcessor::NumFinishes - 1).getRight() + 14.0f;
     engravedText (g, FrazzlerAudioProcessor::finishNames()[selected].toUpperCase(),
-                  Fonts::label (14.0f).withExtraKerningFactor (0.10f),
+                  Fonts::label (13.0f).withExtraKerningFactor (0.06f),
                   { nameX, 0.0f, (float) getWidth() - nameX, 36.0f }, juce::Justification::centredLeft, selected);
 }
 
 void FinishSelector::mouseUp (const juce::MouseEvent& e)
 {
     for (int slot = 0; slot < FrazzlerAudioProcessor::NumFinishes; ++slot)
-        if (pillBounds (slot).expanded (3.0f).contains (e.position) && onSelect != nullptr)
+        if (pillBounds (slot).expanded (4.0f).contains (e.position) && onSelect != nullptr)
             onSelect (finishOrder[slot]);
 }
 
@@ -762,6 +802,10 @@ void Faceplate::setFinish (int f)
         case FrazzlerAudioProcessor::GunmetalBlue: background = juce::ImageCache::getFromMemory (BinaryData::gunmetal_jpg, BinaryData::gunmetal_jpgSize); break;
         case FrazzlerAudioProcessor::Silver:    background = juce::ImageCache::getFromMemory (BinaryData::silver_jpg, BinaryData::silver_jpgSize); break;
         case FrazzlerAudioProcessor::Vintage:   background = juce::ImageCache::getFromMemory (BinaryData::vintage_jpg, BinaryData::vintage_jpgSize); break;
+        case FrazzlerAudioProcessor::GlacierBlue: background = juce::ImageCache::getFromMemory (BinaryData::glacier_jpg, BinaryData::glacier_jpgSize); break;
+        case FrazzlerAudioProcessor::Pecan:       background = juce::ImageCache::getFromMemory (BinaryData::pecan_jpg,   BinaryData::pecan_jpgSize);   break;
+        case FrazzlerAudioProcessor::EnamelCream: background = juce::ImageCache::getFromMemory (BinaryData::cream_jpg,   BinaryData::cream_jpgSize);   break;
+        case FrazzlerAudioProcessor::EnamelBlack: background = juce::ImageCache::getFromMemory (BinaryData::black_jpg,   BinaryData::black_jpgSize);   break;
         default:                                background = juce::ImageCache::getFromMemory (BinaryData::orange_jpg, BinaryData::orange_jpgSize); break;
     }
     knobLnf.metal = KnobLookAndFeel::metalFor (f);
