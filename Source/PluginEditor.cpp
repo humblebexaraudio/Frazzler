@@ -32,6 +32,7 @@ constexpr float segX0 = 100, segPitch = 62.27f, segW = 56, segY = 812, segH = 19
 const juce::Point<float> lamp { 1450, 66 };
 const R finishSelector { 76, 886, 560, 36 };   // bottom left, between the screws
 const R brand { 1100, 886, 512, 36 };          // bottom right
+const R gate { 664, 886, 400, 36 };            // bottom middle: LED, GATE label, Off/Low/Med/High
 const R powerSwitch { 1538, 18, 80, 96 };
 }
 
@@ -352,6 +353,34 @@ void PanelButton::paintButton (juce::Graphics& g, bool highlighted, bool down)
 }
 
 // =============================================================================================
+void MiniButton::paintButton (juce::Graphics& g, bool highlighted, bool down)
+{
+    const bool on = getToggleState();
+    const bool lit = on && powerParam->load() > 0.5f;
+    auto r = getLocalBounds().toFloat().reduced (1.0f);
+    if (down) r = r.translated (0.0f, 1.0f);
+
+    juce::Path p; p.addRoundedRectangle (r, 5.0f);
+    juce::DropShadow (juce::Colours::black.withAlpha (0.5f), 4, { 0, 2 }).drawForPath (g, p);
+    g.setGradientFill (on ? juce::ColourGradient (Colour (0xff15100d), 0.0f, r.getY(), Colour (0xff221a15), 0.0f, r.getBottom(), false)
+                          : juce::ColourGradient (Colour (0xff3a2f28), 0.0f, r.getY(), Colour (0xff1c1612), 0.0f, r.getBottom(), false));
+    g.fillPath (p);
+    if (highlighted && ! on) { g.setColour (Colour (0x0affe0c0)); g.fillPath (p); }
+    g.setColour (Colour (0xff080504));
+    g.drawRoundedRectangle (r, 5.0f, 1.0f);
+
+    // LED dot
+    const juce::Point<float> c (r.getX() + 11.0f, r.getCentreY());
+    if (lit) glow (g, c, 3.0f, Colour (0xffffa020), 6.0f, 1.0f);
+    g.setColour (lit ? Colour (0xffffc23a) : Colour (0xff3a2a20));
+    g.fillEllipse (c.x - 3.2f, c.y - 3.2f, 6.4f, 6.4f);
+
+    g.setFont (Fonts::label (13.0f));
+    g.setColour (lit ? Colour (0xffffb21e) : (on ? Colour (0xffb79a74) : Colour (0xffe6dccb)));
+    g.drawText (getButtonText(), r.withTrimmedLeft (16.0f), juce::Justification::centred, false);
+}
+
+// =============================================================================================
 void Led::paint (juce::Graphics& g)
 {
     const auto c = getLocalBounds().toFloat().getCentre();
@@ -627,6 +656,26 @@ Faceplate::Faceplate (FrazzlerAudioProcessor& p)
     };
     addAndMakeVisible (finishSelector);
 
+    {   // noise gate: Off / Low / Med / High
+        auto* param = proc.apvts.getParameter ("gate");
+        const auto& names = FrazzlerAudioProcessor::gateNames();
+        for (int i = 0; i < names.size(); ++i)
+        {
+            auto* b = gateButtons.add (new MiniButton (names[i], powerParam));
+            b->setTitle ("Noise gate " + names[i]);
+            b->onClick = [param, i]
+            {
+                param->beginChangeGesture();
+                param->setValueNotifyingHost (param->convertTo0to1 ((float) i));
+                param->endChangeGesture();
+            };
+            addAndMakeVisible (b);
+        }
+        auto* gateDb = &proc.gateDb;   // 'power' is the pointer set up for the pilot lamp above
+        gateLed = std::make_unique<Led> (Led::Kind::amber, [power, gateDb] { return power->load() > 0.5f && gateDb->load() < -3.0f; });
+        addAndMakeVisible (*gateLed);
+    }
+
     setSize (designW, designH);
     timerCallback();
     for (auto* l : leds) l->repaint();
@@ -677,6 +726,12 @@ void Faceplate::timerCallback()
     sync (ratioButtons, "ratio");
     sync (detectorButtons, "detector");
     sync (characterButtons, "character");
+    {
+        const int g = (int) proc.apvts.getRawParameterValue ("gate")->load();
+        for (int i = 0; i < gateButtons.size(); ++i)
+            if (gateButtons[i]->getToggleState() != (i == g))
+                gateButtons[i]->setToggleState (i == g, juce::dontSendNotification);
+    }
 
     const bool power = powerParam->load() > 0.5f;
     if (power != lastPower)
@@ -687,10 +742,12 @@ void Faceplate::timerCallback()
         for (auto* b : detectorButtons) b->repaint();
         for (auto* b : characterButtons) b->repaint();
         linkButton->repaint();
+        for (auto* b : gateButtons) b->repaint();
     }
     if (proc.getFinish() != finish)
         setFinish (proc.getFinish());
     for (auto* l : leds) l->refresh();
+    gateLed->refresh();
     pilotLamp->refresh();
     meter.setValue (proc.gainReductionDb.load());
 }
@@ -789,6 +846,8 @@ void Faceplate::paint (juce::Graphics& g)
 
     engravedText (g, "HUMBLE BEXAR AUDIO", Fonts::label (17.0f).withExtraKerningFactor (0.22f),
                   geo::brand, juce::Justification::centredRight, finish);
+    engravedText (g, "GATE", Fonts::label (15.0f).withExtraKerningFactor (0.12f),
+                  { geo::gate.getX() + 30.0f, geo::gate.getY(), 64.0f, 36.0f }, juce::Justification::centredLeft, finish);
 }
 
 void Faceplate::resized()
@@ -816,6 +875,9 @@ void Faceplate::resized()
     powerSwitch.setBounds (geo::powerSwitch.toNearestInt());
     meter.setBounds (geo::meterWell.toNearestInt());
     finishSelector.setBounds (geo::finishSelector.toNearestInt());
+    gateLed->setBounds (R (geo::gate.getX() + 12.0f - 22.0f, geo::gate.getCentreY() - 22.0f, 44.0f, 44.0f).toNearestInt());
+    for (int i = 0; i < gateButtons.size(); ++i)
+        gateButtons[i]->setBounds (R (geo::gate.getX() + 96.0f + (float) i * 74.0f, geo::gate.getY() + 5.0f, 68.0f, 26.0f).toNearestInt());
 
     // the LEDs sit above the buttons so their glow isn't clipped
     for (auto* l : leds) l->toFront (false);

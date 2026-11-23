@@ -17,6 +17,12 @@ const juce::StringArray& FrazzlerAudioProcessor::ratioNames()
     return names;
 }
 
+const juce::StringArray& FrazzlerAudioProcessor::gateNames()
+{
+    static const juce::StringArray names { "OFF", "LOW", "MED", "HIGH" };
+    return names;
+}
+
 const juce::StringArray& FrazzlerAudioProcessor::finishNames()
 {
     static const juce::StringArray names { "Burnt Orange", "Gunmetal Blue", "Silver", "Vintage" };
@@ -69,6 +75,8 @@ juce::AudioProcessorValueTreeState::ParameterLayout FrazzlerAudioProcessor::crea
         StringArray { "Clean", "Dist 2", "Dist 3" }, frazzler::Clean));
     layout.add (std::make_unique<AudioParameterBool> (ParameterID { "link", 1 }, "Stereo Link", true));
     layout.add (std::make_unique<AudioParameterBool> (ParameterID { "power", 1 }, "Power", true));
+    layout.add (std::make_unique<AudioParameterChoice> (ParameterID { "gate", 1 }, "Noise Gate",
+        StringArray { "Off", "Low", "Med", "High" }, frazzler::GateOff));
     layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "mix", 1 }, "Mix",
         NormalisableRange<float> (0.0f, 100.0f, 1.0f), 100.0f,
         AudioParameterFloatAttributes().withStringFromValueFunction ([] (float v, int) { return String ((int) v) + " %"; })));
@@ -91,6 +99,7 @@ FrazzlerAudioProcessor::FrazzlerAudioProcessor()
     pLink      = apvts.getRawParameterValue ("link");
     pMix       = apvts.getRawParameterValue ("mix");
     pPower     = apvts.getRawParameterValue ("power");
+    pGate      = apvts.getRawParameterValue ("gate");
 
     juce::PropertiesFile::Options o;
     o.applicationName     = "Frazzler";
@@ -140,6 +149,7 @@ void FrazzlerAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juc
     p.detector  = (int) pDetector->load();
     p.character = (int) pCharacter->load();
     p.link      = pLink->load() > 0.5f;
+    p.gate      = (int) pGate->load();
     // Power off = smooth, latency-aligned bypass: the wet path fades out, the dry path stays.
     const bool powered = pPower->load() > 0.5f;
     p.mix       = powered ? pMix->load() * 0.01f : 0.0f;
@@ -160,6 +170,7 @@ void FrazzlerAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juc
     oversampler->processSamplesDown (block);
 
     gainReductionDb.store (powered ? core.getGainReductionDb() : 0.0f);
+    gateDb.store (powered ? core.getGateDb() : 0.0f);
 }
 
 juce::AudioProcessorEditor* FrazzlerAudioProcessor::createEditor()

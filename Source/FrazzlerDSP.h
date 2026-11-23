@@ -63,6 +63,20 @@ struct Biquad
 enum Ratio     { R1 = 0, R2, R3, R4, R6, R10, R20, Nuke, NumRatios };
 enum Detector  { DetNormal = 0, DetHP, DetBand, DetHPBand, NumDetectors };
 enum Character { Clean = 0, Dist2, Dist3, NumCharacters };
+enum Gate      { GateOff = 0, GateLow, GateMed, GateHigh, NumGates };
+
+// Noise gate thresholds (average level in dBFS), measured on the signal as it arrives, before INPUT,
+// so turning INPUT up doesn't let the hiss open the gate. Low catches quiet hiss and leaves soft
+// tails alone; High clears louder noise floors but can shorten very quiet tails.
+inline double gateThresholdDb (int g) noexcept
+{
+    switch (g) { case GateLow: return -64.0; case GateMed: return -56.0; case GateHigh: return -48.0; default: return -200.0; }
+}
+constexpr double kGateRangeDb   = 40.0;  // the most the gate turns the gaps down
+constexpr double kGateSlope     = 2.0;   // dB of extra cut per dB below threshold (a 1:3 downward expander)
+constexpr double kGateHoldMs    = 50.0;  // stays open this long after the signal drops, so tails aren't chopped
+constexpr double kGateOpenMs    = 1.0;   // how fast it opens
+constexpr double kGateCloseMs   = 150.0; // how gently it closes
 
 struct Params
 {
@@ -75,6 +89,7 @@ struct Params
     int   character = Clean;
     bool  link      = true;
     float mix       = 1.0f;   // 0 .. 1
+    int   gate      = GateOff;
 };
 
 struct RatioSpec
@@ -199,6 +214,7 @@ public:
             c.gr = 0.0;
         }
         linkedGr = 0.0;
+        gateEnv = 0.0; gateDb = 0.0; gateHold = 0;
         inGain = targetIn;
         outGain = targetOut;
         mixS = targetMix;
@@ -271,6 +287,32 @@ public:
                 }
             }
 
+            // --- noise gate (downward expander on the compressed signal) --------------------
+            // Keeps the gaps between notes quiet: without it, INPUT raises the hiss in the gaps
+            // by its full amount, because quiet sounds sit below the threshold and aren't compressed.
+            {
+                // average (RMS) level: hiss has peaks well above its average, so a peak
+                // detector would let it hold the gate open
+                double sq = 0.0;
+                for (int c = 0; c < numCh; ++c)
+                    sq = std::max (sq, (double) data[c][i] * (double) data[c][i]);
+                gateEnv = gateEnvCoef * gateEnv + (1.0 - gateEnvCoef) * sq;
+                const double envDb = 10.0 * std::log10 (gateEnv + 1e-24);
+                const double thr = gateThresholdDb (params.gate);
+
+                double target = 0.0;
+                if (envDb >= thr)
+                    gateHold = gateHoldSamples;
+                else if (gateHold > 0)
+                    --gateHold;
+                else
+                    target = -std::min (kGateRangeDb, (thr - envDb) * kGateSlope);
+
+                const double coef = target > gateDb ? gateOpenCoef : gateCloseCoef;
+                gateDb = coef * gateDb + (1.0 - coef) * target;
+            }
+            const double gateGain = gateDb > -0.001 ? 1.0 : dbToGain (gateDb);
+
             // --- audio path ------------------------------------------------------------------
             for (int c = 0; c < numCh; ++c)
             {
@@ -286,15 +328,17 @@ public:
                 st.dcX = y;
                 st.dcY = hp;
 
-                y = hp * outGain;
+                y = hp * outGain * gateGain;
                 data[c][i] = (float) (dry + mixS * (y - dry));
             }
         }
 
         lastGrDb = blockMaxGr;
+        lastGateDb = (float) gateDb;
     }
 
     float getGainReductionDb() const noexcept { return lastGrDb; }
+    float getGateDb() const noexcept { return lastGateDb; }   // 0 = open, negative = turning the gaps down
 
 private:
     struct ChannelState
@@ -316,6 +360,10 @@ private:
             if (band) c.scBand.setPeak (fs, 6500.0, 0.9, 8.0); else c.scBand.setIdentity();
         }
         dcCoef = std::exp (-2.0 * kPi * 8.0 / fs);
+        gateEnvCoef   = std::exp (-1.0 / (0.003 * fs));            // 3 ms average: steady on hiss, quick on transients
+        gateOpenCoef  = std::exp (-1.0 / (kGateOpenMs  * 0.001 * fs));
+        gateCloseCoef = std::exp (-1.0 / (kGateCloseMs * 0.001 * fs));
+        gateHoldSamples = (int) (kGateHoldMs * 0.001 * fs);
         smoothK = 1.0 - std::exp (-1.0 / (0.02 * fs)); // 20 ms parameter smoothing
     }
 
@@ -352,6 +400,10 @@ private:
     double inGain = 1, outGain = 1, mixS = 1;
     double linkedGr = 0;
     float lastGrDb = 0;
+
+    double gateEnv = 0, gateDb = 0, gateEnvCoef = 0, gateOpenCoef = 0, gateCloseCoef = 0;
+    int gateHold = 0, gateHoldSamples = 0;
+    float lastGateDb = 0;
 };
 
 } // namespace frazzler

@@ -56,6 +56,16 @@ private:
     std::atomic<float>* powerParam;
 };
 
+// Small push button for the bottom row (noise gate): dark face, LED dot, small lettering.
+class MiniButton : public juce::Button
+{
+public:
+    MiniButton (const juce::String& name, std::atomic<float>* power) : juce::Button (name), powerParam (power) {}
+    void paintButton (juce::Graphics&, bool highlighted, bool down) override;
+private:
+    std::atomic<float>* powerParam;
+};
+
 // An LED in its bezel. Lights when its button is on and the unit is powered.
 class Led : public juce::Component
 {
@@ -146,6 +156,8 @@ private:
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> linkAttachment, powerAttachment;
     GainReductionMeter meter;
     FinishSelector finishSelector;
+    juce::OwnedArray<MiniButton> gateButtons;
+    std::unique_ptr<Led> gateLed;
     bool lastPower = true;
     int finish = -1;
 };

@@ -14,6 +14,7 @@ An original compressor plug-in modeled on the behavior of a classic modern-era "
 | **Detector** | Normal, HP, Band, HP+Band | Filters the sidechain only. **HP** (100 Hz, 6 dB/oct) stops kick and bass from pumping the mix. **Band** boosts 6.5 kHz by 8 dB in the detector, which makes it act as a de-esser. |
 | **Character** | Clean, Dist 2, Dist 3 | **Clean**: transparent, with a subtle warmth and a soft shoulder near full scale. **Dist 2**: tube-style, mainly 2nd harmonic. **Dist 3**: tape-style, mainly 3rd harmonic. Distortion grows with level. |
 | **Link** | on/off | Links the stereo detector so the image doesn't shift. |
+| **GATE** | Off, Low, Med, High | Noise gate in the middle of the bottom row. Quiets the gaps between notes, where INPUT otherwise raises any hiss by its full amount (quiet sounds sit below the threshold, so they aren't compressed). Thresholds are −64, −56 and −48 dBFS, measured before INPUT. The LED lights while it's quieting a gap. Never changes the notes themselves. |
 | **Power** | on/off | Bat-handle switch with a red pilot lamp. Off is a smooth, click-free bypass that keeps the plug-in's latency the same. |
 | **GR meter** | 0–24 dB | Gain reduction, 24 LED segments. |
 
@@ -134,6 +135,7 @@ Sound tuning lives in `Source/FrazzlerDSP.h`:
 - `ratioSpec()`: knee width, how steeply each ratio curves up, and how much its release slows under heavy reduction
 - `kThresholdDb`: the fixed threshold
 - `shape()`: the three Character waveshapers
+- `gateThresholdDb()` and the `kGate…` constants: noise gate levels, range, hold and fade times
 - `configureFilters()`: detector HP and Band frequencies
 
 ## Source layout

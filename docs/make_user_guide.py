@@ -166,7 +166,8 @@ s += N(["Insert Frazzler on a track or bus. It opens at 4:1, with Input at 0 dB,
         "Choose a <b>RATIO</b>. Low ratios are smooth, high ratios are firm, and NUKE is a brick wall.",
         "Set <b>ATTACK</b> and <b>RELEASE</b> (see below), then use <b>OUTPUT</b> to bring the level back up to "
         "where it was. Matching the level makes it easier to judge what the compression is doing.",
-        "Try <b>DIST 2</b> or <b>DIST 3</b> for colour, and turn <b>MIX</b> down for parallel compression."])
+        "Try <b>DIST 2</b> or <b>DIST 3</b> for colour, and turn <b>MIX</b> down for parallel compression.",
+        "If hiss between notes gets louder as you turn INPUT up, set <b>GATE</b> to LOW or MED."])
 s += [P("Using the controls", h3)]
 s += B(["<b>Knobs:</b> drag up or down. Double-click to go back to the default. With a knob selected, the arrow keys move it in small steps.",
         "<b>Buttons:</b> click to choose. The LED above the button lights up.",
@@ -206,6 +207,20 @@ s += [Spacer(1, 10), P("3. The controls", h1), P("Knobs", h2),
              ["DIST 2", "Tube-style colour, mostly second harmonic. Thick and warm. It gets stronger as you turn up INPUT."],
              ["DIST 3", "Tape-style colour, mostly third harmonic. Edgier and more present. It also gets stronger with INPUT."]],
             [0.95 * inch, FW - 0.95 * inch]),
+      P("Noise gate", h2),
+      P("Because Frazzler's threshold is fixed, turning up INPUT also turns up the quiet gaps between notes, where "
+        "nothing is loud enough to be compressed. Any hiss, hum or room noise in those gaps comes up by the full amount. "
+        "The <b>GATE</b> buttons in the middle of the bottom row keep those gaps quiet."),
+      table([["Setting", "What it does"],
+             ["OFF", "No gate. The gaps get the full INPUT and OUTPUT gain. This is the default."],
+             ["LOW", "Quiets very low hiss (below about \u221264 dBFS before INPUT). Leaves soft tails and room sound alone."],
+             ["MED", "Quiets typical home-studio noise (below about \u221256 dBFS). Still leaves normal reverb tails alone."],
+             ["HIGH", "Quiets louder noise floors (below about \u221248 dBFS). Can shorten very quiet tails, so use it only when you need it."]],
+            [0.95 * inch, FW - 0.95 * inch]),
+      Spacer(1, 4),
+      P("The gate listens to the signal as it arrives, before INPUT, so turning INPUT up doesn't change when it closes. It opens "
+        "in about 1 ms, holds for 50 ms after a sound ends, then fades the gap down smoothly. It never changes the notes "
+        "themselves. The LED next to GATE lights while the gate is quieting a gap."),
       P("Power, lamp and meter", h2)]
 s += B(["<b>Power switch (top right):</b> flick it down to bypass Frazzler. The red lamp goes out and the lights dim. "
         "Bypass is click-free and keeps the timing identical, so you can compare in and out fairly.",
@@ -217,7 +232,7 @@ s += [Spacer(1, 10), P("4. Faceplate finishes and the window", h1),
       P("Choose a finish by clicking one of the four <b>FINISH</b> swatches at the bottom left of the faceplate. The selected "
         "swatch has an amber outline, and the finish\u2019s name is shown next to the swatches. You can also right-click "
         "anywhere on the faceplate, or click the FRAZZLER logo, for the same choices."),
-      picture("bottom.jpg", FW, "The FINISH swatches (bottom left) and the Humble Bexar Audio engraving"),
+      picture("bottom.jpg", FW, "The FINISH swatches (bottom left), the GATE buttons (middle) and the Humble Bexar Audio engraving"),
       picture("finishes.jpg", FW * 0.92, "Silver, Gunmetal Blue, Burnt Orange and Vintage"),
       table([["Finish", "Look"],
              ["Silver", "Brushed aluminium, black lettering, aluminium knob caps. This is the default."],
@@ -259,6 +274,7 @@ s += [Spacer(1, 10), P("6. Troubleshooting", h1),
              ["Windows blocks the installer", "On the SmartScreen message, click More info, then Run anyway."],
              ["No sound change", "Check the power switch is up and the red lamp is on, MIX isn't at 0 % and the ratio isn't 1:1 (unless you want colour only). Turn INPUT up until the meter moves."],
              ["Too much distortion", "Choose CLEAN, lower INPUT, or slow the ATTACK. Very fast attack on low notes distorts by design."],
+             ["Hiss or noise gets louder when I turn up INPUT or OUTPUT", "Frazzler doesn't add noise; it raises the noise already in the recording. Quiet gaps aren't compressed, so INPUT turns them up by its full amount, and OUTPUT turns everything up. Set GATE to LOW or MED to keep the gaps quiet. Also try less INPUT with a higher ratio for the same amount of compression."],
              ["Too loud after compression", "Turn OUTPUT down. Remember that INPUT raises the level as well as the compression."],
              ["The window is too big or small", "Drag the window's bottom-right corner."],
              ["On iPhone/iPad the plug-in isn't listed", "Open the Frazzler app once, then restart the host. Apps installed from Xcode with a free account expire after 7 days, so reinstall them."],
@@ -288,6 +304,7 @@ s += [PageBreak(), P("8. Specifications", h1),
              ["Character", "Clean, Dist 2 (second harmonic), Dist 3 (third harmonic)"],
              ["Processing", "2\u00d7 oversampling for alias-free distortion. Latency is a few samples and is reported to your DAW automatically."],
              ["Sample rates", "Any rate your DAW or device runs at"],
+             ["Noise gate", "Off, Low (\u221264 dBFS), Med (\u221256 dBFS), High (\u221248 dBFS). 1:3 downward expansion, up to 40 dB, 50 ms hold."],
              ["Bypass", "Click-free power switch, latency-matched"],
              ["Faceplate", "Silver, Gunmetal Blue, Burnt Orange or Vintage. Resizable from 50 % to 100 %."]],
             [1.35 * inch, FW - 1.35 * inch], header=False),

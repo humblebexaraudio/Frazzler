@@ -155,6 +155,51 @@ int main()
         CHECK (err < 1e-6, "mix 0 should pass dry signal (err %g)", err);
     }
 
+    // ---- 6. Noise gate: quiets the gaps, leaves notes and Low/Med tails alone ---------------------
+    {
+        auto run = [&] (Params p, std::vector<float> x)
+        {
+            Core c; c.prepare (fs, 1); c.setParams (p); c.reset();
+            for (size_t i = 0; i < x.size(); i += 256) { float* d[1] = { x.data() + i }; c.process (d, 1, (int) std::min<size_t> (256, x.size() - i)); }
+            return x;
+        };
+        auto rms = [] (const std::vector<float>& x, size_t a, size_t b)
+        { double s = 0; for (size_t i = a; i < b; ++i) s += (double) x[i] * x[i]; return 10 * std::log10 (s / (double) (b - a) + 1e-30); };
+
+        std::srand (3);
+        const size_t N = (size_t) (fs * 3);
+        std::vector<float> phrase (N), tail (N);
+        for (size_t i = 0; i < N; ++i)
+        {
+            // -70 dBFS RMS hiss (uniform noise, RMS = 0.000316)
+            const float h = 0.000316f * 1.732f * (float) (2.0 * std::rand() / RAND_MAX - 1.0);
+            phrase[i] = h + (i < (size_t) fs ? 0.25f * (float) std::sin (2 * kPi * 220 * (double) i / fs) : 0.0f);
+            tail[i]   = h + 0.00316f * (float) std::sin (2 * kPi * 440 * (double) i / fs);   // -53 dBFS RMS
+        }
+        std::printf ("\nNoise gate, Input +30 dB, 4:1 (hiss between notes):\n");
+        const char* gn[] = { "Off", "Low", "Med", "High" };
+        double gapOff = 0;
+        for (int g = 0; g < NumGates; ++g)
+        {
+            Params p; p.ratio = R4; p.inputDb = 30; p.gate = g;
+            auto y = run (p, phrase);
+            const double gap = rms (y, (size_t) (1.6 * fs), (size_t) (2.9 * fs));
+            if (g == GateOff) gapOff = gap;
+            Params p0 = p; p0.gate = GateOff;
+            const double tailChange = rms (run (p, tail), (size_t) fs, N) - rms (run (p0, tail), (size_t) fs, N);
+            std::printf ("  %-4s  gap %6.1f dB (%+5.1f dB)   quiet tail %+5.1f dB\n", gn[g], gap, gap - gapOff, tailChange);
+            if (g == GateLow)  CHECK (gap - gapOff < -6.0,  "Low gate should quiet the gap by >6 dB");
+            if (g == GateMed)  CHECK (gap - gapOff < -20.0, "Med gate should quiet the gap by >20 dB");
+            if (g == GateHigh) CHECK (gap - gapOff < -30.0, "High gate should quiet the gap by >30 dB");
+            if (g == GateLow || g == GateMed) CHECK (std::abs (tailChange) < 0.5, "Low/Med gate must leave a -53 dBFS tail alone");
+        }
+        Params a; a.ratio = R4; a.inputDb = 30; Params b = a; b.gate = GateHigh;
+        auto ya = run (a, phrase), yb = run (b, phrase);
+        double d = 0;
+        for (size_t i = (size_t) (0.1 * fs); i < (size_t) (0.95 * fs); ++i) d = std::max (d, (double) std::abs (ya[i] - yb[i]));
+        CHECK (d < 1e-6, "the gate must not touch the note itself (diff %g)", d);
+    }
+
     std::printf ("\n%s (%d failure%s)\n", failures ? "TESTS FAILED" : "ALL TESTS PASSED", failures, failures == 1 ? "" : "s");
     return failures ? 1 : 0;
 }
