@@ -15,7 +15,7 @@ set -euo pipefail
 
 VERSION="1.0.0"
 ID_PREFIX="com.humblebexaraudio.frazzler"
-BUILD_DIR="build"
+BUILD_DIR="${BUILD_DIR:-build}"
 OUT="dist/Frazzler-${VERSION}-macOS.pkg"
 GUIDE="docs/Frazzler User Guide.pdf"
 
@@ -24,7 +24,7 @@ cd "$(dirname "$0")/../.."   # the Frazzler folder, wherever this is run from
 AU=$(find "$BUILD_DIR" -path "*Release*" -name "Frazzler.component" -type d -prune | head -1)
 VST3=$(find "$BUILD_DIR" -path "*Release*" -name "Frazzler.vst3" -type d -prune | head -1)
 if [[ -z "$AU" || -z "$VST3" ]]; then
-    echo "Couldn't find the Release build. Build it first (see README), then run this again." >&2
+    echo "Couldn't find the Release build in $BUILD_DIR. Run installer/macos/build_installer.sh instead: it builds and packages in one step." >&2
     exit 1
 fi
 if [[ ! -f "$GUIDE" ]]; then

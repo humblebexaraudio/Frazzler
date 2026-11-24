@@ -115,7 +115,24 @@ cmake --build build-tests
 ```
 
 ## Making an installer to share
-After a Release build, run `bash installer/macos/make_installer.sh` from the Frazzler folder (the old `./make_installer.sh` still works too). It creates `dist/Frazzler-1.0.0-macOS.pkg`, which installs the AU and VST3 for all users, plus the user guide in `/Applications/Humble Bexar Audio`.
+### Mac: one step
+In Finder, double-click **Make Mac Installer.command** in the Frazzler folder. Or, in Terminal:
+
+```bash
+cd ~/Documents/Frazzler
+bash installer/macos/build_installer.sh
+```
+
+It checks your Mac's build tools, builds the plug-in, and creates `dist/Frazzler-1.0.0-macOS.pkg`. That installs the AU and VST3 for all users, plus the user guide in `/Applications/Humble Bexar Audio`. The first run downloads JUCE, so it needs internet and takes 5–10 minutes. GitHub's Mac build runs this same script on every push.
+
+It handles the usual problems itself:
+- **"No CMAKE_C_COMPILER could be found":** if the Xcode app is installed but can't be used (for example its license hasn't been accepted), it builds with Apple's Command Line Tools instead. It also clears out a build folder left over from a failed attempt.
+- **No compilers installed:** it tells you to run `xcode-select --install`, then run it again.
+- **No CMake:** it tells you to run `brew install cmake`.
+
+If macOS won't open **Make Mac Installer.command** ("unidentified developer"), Control-click it and choose **Open** once. If it says you don't have permission, use the Terminal command above instead.
+
+`installer/macos/make_installer.sh` is the packaging step on its own, for when you've already built the plug-in. (`./make_installer.sh` in the main folder still works too.)
 
 - **Unsigned** (free): works, but macOS blocks it the first time. The other person has to double-click it, then go to **System Settings → Privacy & Security** and click **Open Anyway**.
 - **Signed and notarized** (needs a paid Apple Developer account): opens with no warnings. Create "Developer ID Application" and "Developer ID Installer" certificates, run `xcrun notarytool store-credentials frazzler-notary` once, then set `APP_CERT`, `INST_CERT` and `NOTARY_PROFILE` (see the top of the script) before running it.

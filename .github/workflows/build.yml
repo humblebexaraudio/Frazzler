@@ -31,17 +31,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build (universal AU + VST3)
-        run: |
-          cmake -B build -G Xcode
-          cmake --build build --config Release -- -quiet
-
-      - name: Validate the Audio Unit
-        continue-on-error: true
-        run: |
-          killall -9 AudioComponentRegistrar 2>/dev/null || true
-          auval -v aufx Frzl Hmbx
-
       # Optional signing + notarization. Add these repository secrets to turn it on:
       #   MAC_CERTS_P12        base64 of a .p12 holding both Developer ID certificates
       #   MAC_CERTS_PASSWORD   the .p12 password
@@ -70,11 +59,18 @@ jobs:
             echo "NOTARY_PROFILE=frazzler-notary" >> $GITHUB_ENV
           fi
 
-      - name: Make the installer
+      # The same one-step script people run on their own Macs, so every push tests it.
+      - name: Build the plug-in and make the installer
         env:
           APP_CERT: ${{ secrets.APP_CERT }}
           INST_CERT: ${{ secrets.INST_CERT }}
-        run: bash installer/macos/make_installer.sh
+        run: bash installer/macos/build_installer.sh
+
+      - name: Validate the Audio Unit
+        continue-on-error: true
+        run: |
+          killall -9 AudioComponentRegistrar 2>/dev/null || true
+          auval -v aufx Frzl Hmbx
 
       - uses: actions/upload-artifact@v4
         with:
