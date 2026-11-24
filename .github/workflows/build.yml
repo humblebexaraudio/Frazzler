@@ -25,7 +25,7 @@ jobs:
 
   macos:
     needs: tests
-    runs-on: macos-14
+    runs-on: macos-15-intel
     env:
       HAS_CERTS: ${{ secrets.MAC_CERTS_P12 != '' }}
     steps:
@@ -79,7 +79,7 @@ jobs:
 
   ios:
     needs: tests
-    runs-on: macos-14
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       # Compiles the AUv3 and its container app for iPhone/iPad (unsigned).
