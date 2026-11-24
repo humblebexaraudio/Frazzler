@@ -4,7 +4,7 @@
 ; Installs the VST3 and the user guide (with a Start menu shortcut).
 
 #define AppName "Frazzler"
-#define AppVersion "1.0.0"
+#define AppVersion "1.1.0"
 #define Company "Humble Bexar Audio"
 #define GuideName "Frazzler User Guide.pdf"
 #ifndef GuideFile

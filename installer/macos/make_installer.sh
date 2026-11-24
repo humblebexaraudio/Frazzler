@@ -13,7 +13,7 @@
 #   export NOTARY_PROFILE="frazzler-notary"   # created once with: xcrun notarytool store-credentials
 set -euo pipefail
 
-VERSION="1.0.0"
+VERSION="1.1.0"
 ID_PREFIX="com.humblebexaraudio.frazzler"
 BUILD_DIR="${BUILD_DIR:-build}"
 OUT="dist/Frazzler-${VERSION}-macOS.pkg"

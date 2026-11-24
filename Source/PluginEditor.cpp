@@ -1,5 +1,6 @@
 #include "PluginEditor.h"
 #include "BinaryData.h"
+#include "BexarLogo.h"
 
 namespace frazzlerui
 {
@@ -888,8 +889,14 @@ void Faceplate::paint (juce::Graphics& g)
                                             juce::Colours::white.withAlpha (0.0f), 0.0f, bezel.getBottom(), false));
     g.fillRoundedRectangle (bezel, 11.0f);
 
-    engravedText (g, "HUMBLE BEXAR AUDIO", Fonts::label (17.0f).withExtraKerningFactor (0.22f),
-                  geo::brand, juce::Justification::centredRight, finish);
+    {
+        // [bear] HUMBLE BEXAR AUDIO: cream-outline bear on Gunmetal Blue and Polished Enamel Black
+        const auto brandFont = Fonts::label (17.0f).withExtraKerningFactor (0.22f);
+        const bool darkFinish = finish == FrazzlerAudioProcessor::GunmetalBlue || finish == FrazzlerAudioProcessor::EnamelBlack;
+        const auto textArea = bexar::drawBearBeforeLabel (g, "HUMBLE BEXAR AUDIO", brandFont, geo::brand,
+                                                          juce::Justification::centredRight, darkFinish);
+        engravedText (g, "HUMBLE BEXAR AUDIO", brandFont, textArea, juce::Justification::centredRight, finish);
+    }
     engravedText (g, "GATE", Fonts::label (15.0f).withExtraKerningFactor (0.12f),
                   { geo::gate.getX() + 30.0f, geo::gate.getY(), 64.0f, 36.0f }, juce::Justification::centredLeft, finish);
 }

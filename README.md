@@ -131,7 +131,7 @@ cd ~/Documents/Frazzler
 bash installer/macos/build_installer.sh
 ```
 
-It checks your Mac's build tools, builds the plug-in, and creates `dist/Frazzler-1.0.0-macOS.pkg`. That installs the AU and VST3 for all users, plus the user guide in `/Applications/Humble Bexar Audio`. The first run downloads JUCE, so it needs internet and takes 5–10 minutes. GitHub's Mac build runs this same script on every push.
+It checks your Mac's build tools, builds the plug-in, and creates `dist/Frazzler-1.1.0-macOS.pkg`. That installs the AU and VST3 for all users, plus the user guide in `/Applications/Humble Bexar Audio`. The first run downloads JUCE, so it needs internet and takes 5–10 minutes. GitHub's Mac build runs this same script on every push.
 
 It handles the usual problems itself:
 - **"No CMAKE_C_COMPILER could be found":** if the Xcode app is installed but can't be used (for example its license hasn't been accepted), it builds with Apple's Command Line Tools instead. It also clears out a build folder left over from a failed attempt.
@@ -147,8 +147,8 @@ If macOS won't open **Make Mac Installer.command** ("unidentified developer"), C
 
 ## Building installers on GitHub (no Mac or PC needed)
 Push this folder to a GitHub repository. The workflow in `.github/workflows/build.yml` runs on every push. It runs the DSP tests, publishes the user guide, then builds:
-- **Frazzler-1.0.0-macOS.pkg** for macOS (AU + VST3, universal), on GitHub's Mac machines
-- **Frazzler-1.0.0-Windows-Setup.exe** for Windows (VST3, made with Inno Setup from `installer/windows/Frazzler.iss`)
+- **Frazzler-1.1.0-macOS.pkg** for macOS (AU + VST3, universal), on GitHub's Mac machines
+- **Frazzler-1.1.0-Windows-Setup.exe** for Windows (VST3, made with Inno Setup from `installer/windows/Frazzler.iss`)
 - the iOS AUv3 and app, unsigned, to check that it compiles
 
 Both installers include the user guide.

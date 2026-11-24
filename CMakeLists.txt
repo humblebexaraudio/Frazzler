@@ -15,7 +15,7 @@ else()
     set(CMAKE_OSX_DEPLOYMENT_TARGET "10.13" CACHE STRING "Minimum macOS version")
 endif()
 
-project(Frazzler VERSION 1.0.0)
+project(Frazzler VERSION 1.1.0)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -116,6 +116,13 @@ if(NOT FRAZZLER_TESTS_ONLY)
     endif()
     juce_add_binary_data(FrazzlerAssets SOURCES ${FRAZZLER_ASSETS})
     set_target_properties(FrazzlerAssets PROPERTIES POSITION_INDEPENDENT_CODE ON)
+    # Humble Bexar bear head logo for the faceplate label (Source/BexarLogo.h)
+    juce_add_binary_data(FrazzlerBexarLogoData HEADER_NAME BexarLogoData.h NAMESPACE BexarLogoData SOURCES
+        ${CMAKE_CURRENT_SOURCE_DIR}/Resources/logo/humble-bexar-bear-head.png
+        ${CMAKE_CURRENT_SOURCE_DIR}/Resources/logo/humble-bexar-bear-head-cream.png)
+    set_target_properties(FrazzlerBexarLogoData PROPERTIES POSITION_INDEPENDENT_CODE ON)
+    target_link_libraries(Frazzler PRIVATE FrazzlerBexarLogoData)
+
     target_link_libraries(Frazzler PRIVATE FrazzlerAssets)
 
     target_compile_definitions(Frazzler PUBLIC

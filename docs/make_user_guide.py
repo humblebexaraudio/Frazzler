@@ -12,7 +12,10 @@ from reportlab.platypus import (BaseDocTemplate, PageTemplate, Frame, Paragraph,
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "Frazzler User Guide.pdf")
 IMG = os.path.join(HERE, "images")
-VERSION = "1.0.0"
+
+# Humble Bexar bear head icon, centred at the top of the cover page (Humble-Bexar-Logo-Options.md)
+BEAR_ICON = os.path.join(os.path.dirname(HERE), "Resources", "logo", "humble-bexar-bear-head-icon.png")
+VERSION = "1.1.0"
 
 ORANGE = colors.HexColor("#B64C12")
 INK = colors.HexColor("#1D1712")
@@ -67,6 +70,8 @@ def cover_page(c, doc):
     c.saveState()
     c.setFillColor(colors.HexColor("#14171B")); c.rect(0, 0, W, H, stroke=0, fill=1)
     c.setFillColor(ORANGE); c.rect(0, H - 0.18 * inch, W, 0.18 * inch, stroke=0, fill=1)
+    icon = 1.05 * inch
+    c.drawImage(BEAR_ICON, (W - icon) / 2, H - 0.38 * inch - icon, icon, icon, mask="auto")
     c.setFillColor(colors.white)
     c.setFont("Helvetica-Bold", 44); c.drawString(0.9 * inch, H - 2.0 * inch, "FRAZZLER")
     c.setFont("Helvetica", 15); c.setFillColor(colors.HexColor("#E8DCCB"))
@@ -139,7 +144,7 @@ s += [PageBreak(), P("System requirements", h1),
       P("The Mac installer itself opens on all of these macOS versions. It installs the plug-ins for every user on the Mac, "
         "so it asks for an administrator password.", small)]
 s += [PageBreak(), P("1. Installing", h1), P("macOS", h2)]
-s += N(["Double-click <b>Frazzler-1.0.0-macOS.pkg</b> and follow the steps. It installs the AU and VST3 for every user on the Mac.",
+s += N(["Double-click <b>Frazzler-1.1.0-macOS.pkg</b> and follow the steps. It installs the AU and VST3 for every user on the Mac.",
         "If macOS says the installer can't be opened because it's from an unidentified developer, open "
         "<b>System Settings \u203a Privacy &amp; Security</b>, scroll down and click <b>Open Anyway</b>, then run the installer again.",
         "Restart your DAW."])
@@ -155,7 +160,7 @@ s += [P("Other DAWs", h3),
       P("Ableton Live, Cubase, Studio One, Reaper, Bitwig and FL Studio find the VST3 automatically. If your DAW "
         "doesn't list it, run its plug-in rescan. Ableton Live can also use the AU version on a Mac."),
       P("Windows", h2)]
-s += N(["Double-click <b>Frazzler-1.0.0-Windows-Setup.exe</b>.",
+s += N(["Double-click <b>Frazzler-1.1.0-Windows-Setup.exe</b>.",
         "If Windows SmartScreen shows \u201cWindows protected your PC\u201d, click <b>More info</b>, then <b>Run anyway</b>.",
         "Follow the steps. The VST3 is installed for all users, and the last page can open this guide.",
         "Open your DAW and rescan plug-ins if Frazzler doesn't appear."])
