@@ -2,6 +2,14 @@
 
 An original compressor plug-in modeled on the behavior of a classic modern-era "character" hardware compressor: fixed threshold driven by an Input knob, a ladder of ratios from 1:1 to a brick-wall **Nuke** mode, program-dependent release, sidechain detector filters, and switchable harmonic distortion modes.
 
+## System requirements
+| | |
+|---|---|
+| **macOS** | 10.13 High Sierra or later, Intel or Apple Silicon (64-bit). AU or VST3 host. |
+| **Windows** | Windows 10 or 11, 64-bit. VST3 host. |
+| **iPhone / iPad** | iOS / iPadOS 15 or later. AUv3 host. |
+| **Screen** | 844 × 466 or larger (the window scales from half to full size). |
+
 ## Controls
 | Control | Range | What it does |
 |---|---|---|
@@ -70,7 +78,7 @@ The build copies the plug-in here automatically:
 - `~/Library/Audio/Plug-Ins/VST3/Frazzler.vst3` (Ableton, Cubase, Reaper, Studio One, FL Studio, Bitwig…)
 - The standalone app is in `build/Frazzler_artefacts/Release/Standalone/`
 
-The binary is universal (Apple Silicon and Intel) and runs on **macOS 12.7 (Monterey) or later**.
+The binary is universal (Apple Silicon and Intel) and runs on **macOS 10.13 High Sierra or later**. That's the oldest macOS that current Xcode can build for, so it's as far back as Frazzler goes. If your Mac's build tools are too old to build for Apple Silicon (macOS SDK before 11), `build_installer.sh` makes an Intel-only build instead, which still runs on every Intel Mac from 10.13 and on Apple Silicon through Rosetta.
 
 **Windows:** the same CMake project builds a VST3 with Visual Studio 2022 (`cmake -B build` then `cmake --build build --config Release`). AU is skipped automatically. To pick formats yourself, pass `-DFRAZZLER_FORMATS="VST3;Standalone"`.
 

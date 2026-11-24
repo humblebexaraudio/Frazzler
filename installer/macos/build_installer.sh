@@ -11,7 +11,7 @@
 # to do. It fixes the common "No CMAKE_C_COMPILER could be found" error by itself.
 #
 # Optional signing: set APP_CERT, INST_CERT and NOTARY_PROFILE first (see make_installer.sh).
-# Written for the bash that ships with macOS (3.2).
+# Written for the bash that ships with macOS (3.2). The plug-in it builds runs on macOS 10.13 or later.
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."          # the Frazzler folder, wherever this is run from
@@ -64,6 +64,16 @@ else
 fi
 
 CC_PATH="$(xcrun -f clang)"; CXX_PATH="$(xcrun -f clang++)"
+
+# Older build tools (macOS SDK before 11) can't make Apple Silicon code, so build Intel-only there.
+# The result still runs on every Intel Mac from macOS 10.13, and on Apple Silicon through Rosetta.
+ARCH_ARGS=""
+SDK_VER="$(xcrun --show-sdk-version 2>/dev/null || true)"
+case "$SDK_VER" in ''|*[!0-9.]*) SDK_MAJOR=99 ;; *) SDK_MAJOR="${SDK_VER%%.*}" ;; esac   # unknown: assume current tools
+if [[ "$SDK_MAJOR" -lt 11 ]]; then
+    ARCH_ARGS="-DCMAKE_OSX_ARCHITECTURES=x86_64"
+    say "These build tools (macOS SDK $SDK_VER) can't build for Apple Silicon, so this build is Intel-only"
+fi
 "$CXX_PATH" --version >/dev/null 2>&1 || fail "The compiler at $CXX_PATH won't run." \
     "Reset the developer tools with:   sudo xcode-select --reset" \
     "If that doesn't help, reinstall them:   xcode-select --install"
@@ -86,9 +96,9 @@ fi
 # --- 5. Configure and build ----------------------------------------------------------------------
 say "Configuring (the first time this downloads JUCE, so it needs internet)"
 if [[ "$GENERATOR" == "Xcode" ]]; then
-    "$CMAKE" -S "$ROOT" -B "$BUILD_DIR" -G Xcode                   # Xcode chooses its own compilers
+    "$CMAKE" -S "$ROOT" -B "$BUILD_DIR" -G Xcode $ARCH_ARGS        # Xcode chooses its own compilers
 else
-    "$CMAKE" -S "$ROOT" -B "$BUILD_DIR" -G "$GENERATOR" -DCMAKE_BUILD_TYPE=Release \
+    "$CMAKE" -S "$ROOT" -B "$BUILD_DIR" -G "$GENERATOR" -DCMAKE_BUILD_TYPE=Release $ARCH_ARGS \
         -DCMAKE_C_COMPILER="$CC_PATH" -DCMAKE_CXX_COMPILER="$CXX_PATH"
 fi
 

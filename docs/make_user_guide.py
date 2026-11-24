@@ -112,15 +112,32 @@ s += [P("Welcome", h1),
         "This guide covers installing it, every control on the panel, some starting settings and what to do "
         "if something doesn't work."),
       P("What's in the box", h3)]
-s += B(["<b>macOS:</b> Audio Unit (AU) and VST3, for Apple Silicon and Intel Macs running macOS 12.7 (Monterey) or later.",
+s += B(["<b>macOS:</b> Audio Unit (AU) and VST3, for Apple Silicon and Intel Macs running macOS 10.13 (High Sierra) or later.",
         "<b>Windows:</b> 64-bit VST3 for Windows 10 or 11.",
         "<b>iPhone and iPad:</b> AUv3, for iOS / iPadOS 15 or later, plus a stand-alone Frazzler app.",
         "<b>Mono and stereo:</b> works on mono and stereo tracks and buses."])
 s += [P("Contents", h3)]
-s += B(["1. Installing", "2. Quick start", "3. The controls", "4. Faceplate finishes and the window",
+s += B(["System requirements", "1. Installing", "2. Quick start", "3. The controls", "4. Faceplate finishes and the window",
         "5. Starting points", "6. Troubleshooting", "7. Uninstalling", "8. Specifications"])
 
 # --- 2. Installing ------------------------------------------------------------------------------
+s += [PageBreak(), P("System requirements", h1),
+      P("Check your computer meets these before installing. On a Mac, open the Apple menu \u203a <b>About This Mac</b> "
+        "to see your macOS version and whether you have an Intel or Apple Silicon (M-series) chip."),
+      table([["", "Requirement"],
+             ["Mac", "macOS 10.13 High Sierra or later: 10.13, 10.14 Mojave, 10.15 Catalina, 11 Big Sur, 12 Monterey, "
+                     "13 Ventura, 14 Sonoma, 15 Sequoia and newer. Intel or Apple Silicon (runs natively on both). 64-bit only."],
+             ["Mac hosts", "Any Audio Unit (AU) or VST3 host: Logic Pro, GarageBand, Ableton Live, Cubase, Studio One, Reaper, "
+                           "Bitwig, FL Studio and others, in their 64-bit versions."],
+             ["Windows", "Windows 10 or 11, 64-bit. Any VST3 host."],
+             ["iPhone and iPad", "iOS / iPadOS 15 or later. Any AUv3 host, such as GarageBand, Logic Pro for iPad, AUM or Cubasis."],
+             ["Screen", "844 \u00d7 466 pixels or more. The window scales from half size (844 \u00d7 466) to full size (1688 \u00d7 932)."],
+             ["Disk space", "About 60 MB."],
+             ["Not supported", "macOS 10.12 Sierra and earlier, 32-bit hosts, and Windows 7/8."]],
+            [1.25 * inch, FW - 1.25 * inch]),
+      Spacer(1, 8),
+      P("The Mac installer itself opens on all of these macOS versions. It installs the plug-ins for every user on the Mac, "
+        "so it asks for an administrator password.", small)]
 s += [PageBreak(), P("1. Installing", h1), P("macOS", h2)]
 s += N(["Double-click <b>Frazzler-1.0.0-macOS.pkg</b> and follow the steps. It installs the AU and VST3 for every user on the Mac.",
         "If macOS says the installer can't be opened because it's from an unidentified developer, open "
@@ -275,7 +292,8 @@ s += [Spacer(1, 10), P("6. Troubleshooting", h1),
       table([["Problem", "Fix"],
              ["Frazzler doesn't show up in Logic", "Restart Logic. Then open Logic Pro \u203a Settings \u203a Plug-in Manager, select Frazzler and click Reset &amp; Rescan Selection."],
              ["It doesn't show up in another DAW", "Run the DAW's plug-in rescan. Check that its VST3 folder includes the standard VST3 location (shown in section 1)."],
-             ["macOS won't open the installer", "System Settings \u203a Privacy &amp; Security \u203a Open Anyway, then run it again."],
+             ["macOS won't open the installer", "System Settings \u203a Privacy &amp; Security \u203a Open Anyway, then run it again. On macOS 10.13 to 12, it's System Preferences \u203a Security &amp; Privacy \u203a General \u203a Open Anyway."],
+             ["Frazzler won't load on an older Mac", "Frazzler needs macOS 10.13 High Sierra or later. To check, open the Apple menu \u203a About This Mac. On 10.12 or earlier it can't run; updating macOS (if your Mac supports it) fixes this."],
              ["Windows blocks the installer", "On the SmartScreen message, click More info, then Run anyway."],
              ["No sound change", "Check the power switch is up and the red lamp is on, MIX isn't at 0 % and the ratio isn't 1:1 (unless you want colour only). Turn INPUT up until the meter moves."],
              ["Too much distortion", "Choose CLEAN, lower INPUT, or slow the ATTACK. Very fast attack on low notes distorts by design."],
@@ -299,7 +317,7 @@ s += [P("/Library/Audio/Plug-Ins/Components/Frazzler.component<br/>/Library/Audi
 # --- 9. Specs -----------------------------------------------------------------------------------
 s += [PageBreak(), P("8. Specifications", h1),
       table([["", ""],
-             ["Formats", "macOS: AU, VST3, stand-alone app (universal: Apple Silicon and Intel, macOS 12.7 or later)<br/>"
+             ["Formats", "macOS: AU, VST3, stand-alone app (universal: Apple Silicon and Intel, macOS 10.13 or later)<br/>"
                          "Windows: VST3, 64-bit (Windows 10/11)<br/>iOS / iPadOS: AUv3 and app (iOS 15+)"],
              ["Channels", "Mono or stereo, in = out"],
              ["Threshold", "Fixed at \u221218 dBFS (set the amount with INPUT)"],
