@@ -115,15 +115,15 @@ cmake --build build-tests
 ```
 
 ## Making an installer to share
-After a Release build, run `./make_installer.sh`. It creates `Frazzler-1.0.0.pkg`, which installs the AU and VST3 for all users, plus the user guide in `/Applications/Humble Bexar Audio`.
+After a Release build, run `bash installer/macos/make_installer.sh` from the Frazzler folder (the old `./make_installer.sh` still works too). It creates `dist/Frazzler-1.0.0-macOS.pkg`, which installs the AU and VST3 for all users, plus the user guide in `/Applications/Humble Bexar Audio`.
 
 - **Unsigned** (free): works, but macOS blocks it the first time. The other person has to double-click it, then go to **System Settings → Privacy & Security** and click **Open Anyway**.
 - **Signed and notarized** (needs a paid Apple Developer account): opens with no warnings. Create "Developer ID Application" and "Developer ID Installer" certificates, run `xcrun notarytool store-credentials frazzler-notary` once, then set `APP_CERT`, `INST_CERT` and `NOTARY_PROFILE` (see the top of the script) before running it.
 
 ## Building installers on GitHub (no Mac or PC needed)
 Push this folder to a GitHub repository. The workflow in `.github/workflows/build.yml` runs on every push. It runs the DSP tests, publishes the user guide, then builds:
-- **Frazzler-1.0.0.pkg** for macOS (AU + VST3, universal), on GitHub's Mac machines
-- **Frazzler-1.0.0-Windows-Setup.exe** for Windows (VST3, made with Inno Setup from `installer/Frazzler.iss`)
+- **Frazzler-1.0.0-macOS.pkg** for macOS (AU + VST3, universal), on GitHub's Mac machines
+- **Frazzler-1.0.0-Windows-Setup.exe** for Windows (VST3, made with Inno Setup from `installer/windows/Frazzler.iss`)
 - the iOS AUv3 and app, unsigned, to check that it compiles
 
 Both installers include the user guide.

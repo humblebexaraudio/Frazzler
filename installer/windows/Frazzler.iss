@@ -1,6 +1,6 @@
 ; Windows installer for Frazzler (Inno Setup 6).
-; Build:  iscc /DVST3Dir="<path to Frazzler.vst3>" installer\Frazzler.iss
-; Output: installer\Output\Frazzler-<version>-Windows-Setup.exe
+; Build:  iscc installer\windows\Frazzler.iss      (after a Release build)
+; Output: dist\Frazzler-<version>-Windows-Setup.exe
 ; Installs the VST3 and the user guide (with a Start menu shortcut).
 
 #define AppName "Frazzler"
@@ -8,10 +8,10 @@
 #define Company "Humble Bexar Audio"
 #define GuideName "Frazzler User Guide.pdf"
 #ifndef GuideFile
-  #define GuideFile "..\docs\Frazzler User Guide.pdf"
+  #define GuideFile "..\..\docs\Frazzler User Guide.pdf"
 #endif
 #ifndef VST3Dir
-  #define VST3Dir "..\build\Frazzler_artefacts\Release\VST3\Frazzler.vst3"
+  #define VST3Dir "..\..\build\Frazzler_artefacts\Release\VST3\Frazzler.vst3"
 #endif
 
 [Setup]
@@ -26,6 +26,7 @@ UninstallFilesDir={commonappdata}\{#Company}\{#AppName}
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 PrivilegesRequired=admin
+OutputDir=..\..\dist
 OutputBaseFilename={#AppName}-{#AppVersion}-Windows-Setup
 Compression=lzma2
 SolidCompression=yes

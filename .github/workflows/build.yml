@@ -74,12 +74,12 @@ jobs:
         env:
           APP_CERT: ${{ secrets.APP_CERT }}
           INST_CERT: ${{ secrets.INST_CERT }}
-        run: ./make_installer.sh
+        run: bash installer/macos/make_installer.sh
 
       - uses: actions/upload-artifact@v4
         with:
           name: Frazzler-macOS-installer
-          path: Frazzler-*.pkg
+          path: dist/Frazzler-*-macOS.pkg
 
   ios:
     needs: tests
@@ -111,10 +111,10 @@ jobs:
           if (-not (Get-Command iscc -ErrorAction SilentlyContinue)) { choco install innosetup -y --no-progress }
           $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
           if (-not $iscc) { $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
-          & $iscc "/DVST3Dir=$vst3" installer\Frazzler.iss
+          & $iscc "/DVST3Dir=$vst3" installer\windows\Frazzler.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - uses: actions/upload-artifact@v4
         with:
           name: Frazzler-Windows-installer
-          path: installer/Output/*.exe
+          path: dist/*.exe

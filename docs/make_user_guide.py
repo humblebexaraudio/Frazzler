@@ -122,7 +122,7 @@ s += B(["1. Installing", "2. Quick start", "3. The controls", "4. Faceplate fini
 
 # --- 2. Installing ------------------------------------------------------------------------------
 s += [PageBreak(), P("1. Installing", h1), P("macOS", h2)]
-s += N(["Double-click <b>Frazzler-1.0.0.pkg</b> and follow the steps. It installs the AU and VST3 for every user on the Mac.",
+s += N(["Double-click <b>Frazzler-1.0.0-macOS.pkg</b> and follow the steps. It installs the AU and VST3 for every user on the Mac.",
         "If macOS says the installer can't be opened because it's from an unidentified developer, open "
         "<b>System Settings \u203a Privacy &amp; Security</b>, scroll down and click <b>Open Anyway</b>, then run the installer again.",
         "Restart your DAW."])
